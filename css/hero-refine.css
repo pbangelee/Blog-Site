@@ -240,3 +240,13 @@ body[data-page="home"] .home-latest {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.home-title-card) .home-opening-photo {
+    translate: 0 var(--home-photo-drift, 0px);
+  }
+
+  html:not(.home-title-card) .home-opening[data-photo] #home-title {
+    translate: 0 var(--home-title-drift, 0px);
+  }
+}

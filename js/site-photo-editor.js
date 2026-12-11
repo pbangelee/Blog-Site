@@ -14,6 +14,8 @@ window.JournalSitePhotoEditor = (() => {
   const template = document.querySelector('#site-family-photo-form');
   const retry = document.querySelector('#retry-site-photos');
   const status = document.querySelector('#site-photo-status');
+  const publishedDuringPreview = new Map();
+  const draftFiles = new Map();
   let rows;
   let session = 0;
 
@@ -66,11 +68,45 @@ window.JournalSitePhotoEditor = (() => {
   function reset() {
     session++;
     rows = undefined;
+    publishedDuringPreview.clear();
+    releaseDraftFiles();
     pageForms.forEach(form => form.reset());
     album.replaceChildren();
     tools.hidden = true;
     retry.hidden = true;
     status.textContent = '';
+  }
+
+  function releaseDraftFiles() {
+    for (const draft of draftFiles.values()) URL.revokeObjectURL(draft.src);
+    draftFiles.clear();
+  }
+
+  function previewValues() {
+    const values = new Map(publishedDuringPreview);
+    if (!rows) return values;
+    for (const form of tools.querySelectorAll('[data-photo-slot]')) {
+      const slot = form.dataset.photoSlot;
+      const row = rows.get(slot);
+      const file = form.elements.photo.files[0];
+      const alt = form.elements.alt.value.trim();
+      let draft = draftFiles.get(slot);
+      if (draft && draft.file !== file) {
+        URL.revokeObjectURL(draft.src);
+        draftFiles.delete(slot);
+        draft = undefined;
+      }
+      if (file && ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && file.size <= 10485760) {
+        if (!draft) {
+          draft = { file, src: URL.createObjectURL(file) };
+          draftFiles.set(slot, draft);
+        }
+        values.set(slot, { src: draft.src, alt: alt || 'Selected photo' });
+      } else if (alt && alt !== (row?.alt || defaults[slot].alt)) {
+        values.set(slot, { path: row?.path, alt });
+      }
+    }
+    return values;
   }
 
   async function load(db) {
@@ -130,7 +166,9 @@ window.JournalSitePhotoEditor = (() => {
           const saved = await photos.save(db, slot, previous, alt, image);
           if (session !== activeSession) return;
           rows.set(slot, saved);
+          publishedDuringPreview.set(slot, saved);
           await updatePreview(db, form);
+          window.JournalSitePreview?.refresh();
           if (session === activeSession) result.textContent = 'Your photo is live on the journal.';
         } catch (error) {
           if (session === activeSession) result.textContent = error.message || 'The photo could not be saved. Try again.';
@@ -153,7 +191,9 @@ window.JournalSitePhotoEditor = (() => {
           await photos.restore(db, previous);
           if (session !== activeSession) return;
           rows.delete(slot);
+          publishedDuringPreview.set(slot, {});
           await updatePreview(db, form);
+          window.JournalSitePreview?.refresh();
           if (session === activeSession) result.textContent = 'The original photo is back on the journal.';
         } catch (error) {
           if (session === activeSession) result.textContent = error.message || 'The original photo could not be restored. Try again.';
@@ -162,5 +202,5 @@ window.JournalSitePhotoEditor = (() => {
     });
   }
 
-  return { bind, load, reset };
+  return { bind, load, reset, previewValues, releaseDraftFiles };
 })();

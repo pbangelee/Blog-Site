@@ -58,10 +58,12 @@ window.JournalSitePhotos = (() => {
     await discardIfUnused(db, previous.path);
   }
 
-  function forReaders(connect, slots) {
+  function forReaders(connect, slots, previewMode = false) {
     const requested = new WeakSet();
     const pending = new WeakMap();
     const signed = new Map();
+    const originals = previewMode ? new WeakMap() : null;
+    let preview = new Map();
     const replacements = Promise.resolve().then(async () => {
       const { data, error } = await connect().from(table).select(columns).in('slot', slots);
       if (error) throw error;
@@ -71,17 +73,36 @@ window.JournalSitePhotos = (() => {
     async function show(target, slot) {
       const request = Symbol(slot);
       pending.set(target, request);
+      if (originals && originals.get(target)?.slot !== slot) {
+        originals.set(target, {
+          slot,
+          attributes: ['src', 'srcset', 'sizes', 'alt'].map(name => [name, target.getAttribute(name)])
+        });
+      }
       try {
-        const row = (await replacements).get(slot);
-        if (!row || pending.get(target) !== request) return;
-        if (!signed.has(row.path)) {
+        const row = preview.get(slot) || (await replacements).get(slot);
+        if (pending.get(target) !== request) return;
+        const original = originals?.get(target);
+        if (!row?.src && !row?.path) {
+          original?.attributes.forEach(([name, value]) => {
+            if (value === null) target.removeAttribute(name);
+            else if (target.getAttribute(name) !== value) target.setAttribute(name, value);
+          });
+          if (target.alt && row?.alt) target.alt = row.alt;
+          return;
+        }
+        if (!row.src && !signed.has(row.path)) {
           signed.set(row.path, signedUrl(connect(), row.path).catch(error => {
             signed.delete(row.path);
             throw error;
           }));
         }
-        const source = await signed.get(row.path);
+        const source = row.src || await signed.get(row.path);
         if (pending.get(target) !== request) return;
+        if (target.getAttribute('src') === source) {
+          if (target.alt && row.alt) target.alt = row.alt;
+          return;
+        }
         const replacement = new Image();
         replacement.fetchPriority = target.fetchPriority;
         replacement.src = source;
@@ -90,7 +111,7 @@ window.JournalSitePhotos = (() => {
         target.src = source;
         target.removeAttribute('srcset');
         target.removeAttribute('sizes');
-        if (target.alt) target.alt = row.alt;
+        if (target.alt && row.alt) target.alt = row.alt;
       } catch (_) {
         // Leave the bundled photo in view if its replacement cannot load.
       }
@@ -113,7 +134,20 @@ window.JournalSitePhotos = (() => {
       }
     }
 
-    return { apply, show };
+    function setPreview(values) {
+      const prior = preview;
+      preview = values;
+      for (const target of document.querySelectorAll('img[data-site-photo]')) {
+        const slot = target.dataset.sitePhoto;
+        const before = prior.get(slot);
+        const after = values.get(slot);
+        if (before?.src !== after?.src || before?.path !== after?.path || before?.alt !== after?.alt || !!before !== !!after) {
+          show(target, slot);
+        }
+      }
+    }
+
+    return { apply, show, setPreview };
   }
 
   return { signedUrl, list, save, restore, forReaders };

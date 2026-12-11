@@ -18,7 +18,7 @@
     },3500);
   }
   function changed(){$('#entry-error').hidden=true;dirty=true;editVersion++;$('#save-state').textContent='Unsaved changes';$('#save-state').classList.add('unsaved');scheduleAutosave();}
-  function lock(){siteText.reset();sitePhotos.reset();$('#auth-loading').hidden=true;clearTimeout(autoTimer);$('#workspace').hidden=true;$('#logout').hidden=true;$('#room-menu-toggle').hidden=true;$('#login-panel').hidden=false;document.querySelectorAll('dialog[open]').forEach(d=>d.close());}
+  function lock(){window.JournalSitePreview.close();siteText.reset();sitePhotos.reset();$('#auth-loading').hidden=true;clearTimeout(autoTimer);$('#workspace').hidden=true;$('#logout').hidden=true;$('#room-menu-toggle').hidden=true;$('#login-panel').hidden=false;document.querySelectorAll('dialog[open]').forEach(d=>d.close());}
   function publicVersion(id){return published.find(e=>e.id===id);}
   function hasRevision(row){const live=publicVersion(row.id);return live&&live.updated_at!==row.updated_at;}
   function chapterOptions(selected='',all=false){return (all?'<option value="">All collections</option>':'')+chapters.map(c=>`<option value="${esc(c.id)}"${selected===c.id?' selected':''}>${esc(c.title)}</option>`).join('');}
@@ -116,6 +116,10 @@
     view=section;if(section==='organization')O.refreshCounts();
     document.querySelectorAll('[data-section]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.section===section||(section==='editor'&&b.dataset.section==='entries'))));
     ['entries','editor','organization','trash','ideas','site-text','site-photos'].forEach(s=>$('#'+s+'-panel').hidden=s!==section);
+    const inSiteEditor = ['site-text','site-photos'].includes(section);
+    $('#site-editor-layout').hidden = !inSiteEditor;
+    if (!inSiteEditor) window.JournalSitePreview.close();
+
     $('#workspace').classList.toggle('writing-mode',section==='editor');
     if(section==='editor'){scheduleAutosave();if(editorStep===0)document.querySelectorAll('#blocks textarea').forEach(grow);}else clearTimeout(autoTimer);
     window.scrollTo?.({top:0,behavior:'instant'});

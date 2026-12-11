@@ -1,6 +1,6 @@
 /* Show the title card on the first homepage visit in a tab. */
 (() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window !== window.top || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const seenKey = 'atw-title-card-seen';
   try {
     if (sessionStorage.getItem(seenKey)) return;

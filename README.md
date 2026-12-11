@@ -86,3 +86,7 @@ Run `backend/upgrade-site-copy.sql` once in the Supabase SQL Editor. Then sign i
 Run `backend/upgrade-site-photos.sql` in the Supabase SQL Editor. In the Writing Room, open **Site photos** to replace the homepage opening photo or About Us portrait. The editor resizes uploads before publishing. Use **Restore original** to bring back the bundled photograph.
 
 To edit the existing family album photographs in the same panel, run `backend/upgrade-family-photos.sql` after the site photos migration. Expand a family group to replace a photo, edit its description, or restore the original.
+
+## Preview site edits
+
+Choose **Preview site** in **Site text** or **Site photos**. The private preview follows the field or photo you edit and offers phone and desktop views. Draft text and selected photo files stay in the current browser tab until you save them.

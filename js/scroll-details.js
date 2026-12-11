@@ -18,6 +18,11 @@
    header.style.setProperty('--hdr-p',progress.toFixed(4));
    header.style.setProperty('--hdr-t',Math.min(1,Math.max(0,(progress-.25)/.4)).toFixed(4));
    document.documentElement.style.setProperty('--journal-header-height',height+'px');
+   if (hero?.classList.contains('home-opening')) {
+    const travel = !reduced.matches && window === window.top && rect.bottom > 0 ? Math.max(0, -rect.top) : 0;
+    hero.style.setProperty('--home-photo-drift', Math.min(54, travel * .12) + 'px');
+    hero.style.setProperty('--home-title-drift', -Math.min(30, travel * .08) + 'px');
+   }
   }
   const copy=document.querySelector('.photo-led-copy'),hero=document.querySelector('.photo-led-opening');
   if(copy&&hero){const travel=desktop.matches&&!reduced.matches?Math.min(25,Math.max(0,-hero.getBoundingClientRect().top)*.065):0;copy.style.setProperty('--hero-drift',-travel+'px');}

@@ -47,6 +47,7 @@ window.JournalFamilyAlbum=(()=>{
       const position=((next%active.length)+active.length)%active.length;index=active[position];const p=photos[index];
       $('#family-viewer-prev').disabled=active.length<2;$('#family-viewer-next').disabled=active.length<2;
       $('#family-photo-error').hidden=true;image.hidden=false;image.src=p.src;image.alt=p.alt;
+      image.dataset.sitePhoto=p.id;
       publicPhotos?.show(image, p.id);
       const caption=$('#family-viewer-caption');
       caption.textContent=p.caption||'';
@@ -72,6 +73,26 @@ window.JournalFamilyAlbum=(()=>{
     image.addEventListener('touchcancel',()=>touch=null,{passive:true});
     // Links from the homepage stack (about.html?group=...) open that group straight away
     try{const g=new URLSearchParams(location.search).get('group');if(g)openGroup(g,document.querySelector(`[data-open-group="${CSS.escape(g)}"]`));}catch(e){}
+    return slot => {
+      if (!slot) {
+        if (dialog.classList.contains('family-viewer-preview')) dialog.removeAttribute('open');
+        return false;
+      }
+      const photoIndex = photos.findIndex(photo => photo.id === slot);
+      const group = groups.find(group => group.photos.includes(photoIndex));
+      if (!group) return false;
+      if (dialog.open && viewerGroup === group.id && index === photoIndex) return true;
+      opener = null;
+      viewerGroup = group.id;
+      active = [...group.photos];
+      show(active.indexOf(photoIndex));
+      // Keep keyboard focus in the Writing Room field while the preview opens.
+      if (!dialog.open) {
+        dialog.classList.add('family-viewer-preview');
+        dialog.setAttribute('open', '');
+      }
+      return true;
+    };
   }
   return {markup,bind};
 })();

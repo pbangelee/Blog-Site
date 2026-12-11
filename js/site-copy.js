@@ -31,11 +31,19 @@ window.JournalSiteCopy = (() => {
     if (error) throw error;
   }
 
-  function apply(values) {
+  function apply(values, originals) {
     for (const target of document.querySelectorAll('[data-site-copy]')) {
       const key = target.dataset.siteCopy;
       const value = values.get(key);
-      if (!value || !Object.hasOwn(fields, key) || value === fields[key].fallback) continue;
+      if (!Object.hasOwn(fields, key)) continue;
+      if (!value || value === fields[key].fallback) {
+        if (originals?.has(target)) {
+          target.replaceChildren(...originals.get(target));
+          originals.delete(target);
+        }
+        continue;
+      }
+      if (originals && !originals.has(target)) originals.set(target, [...target.childNodes]);
       if (fields[key].paragraphs) {
         const paragraphs = value.split(/\n\s*\n/).map(text => {
           const paragraph = document.createElement('p');
@@ -49,5 +57,10 @@ window.JournalSiteCopy = (() => {
     }
   }
 
-  return { fields, read, save, apply };
+  function forPreview() {
+    const originals = new WeakMap();
+    return values => apply(values, originals);
+  }
+
+  return { fields, read, save, apply, forPreview };
 })();

@@ -56,6 +56,10 @@ window.JournalSiteTextEditor = (() => {
     status.textContent = '';
   }
 
+  function previewValues() {
+    return new Map([...inputs].map(([key, input]) => [key, input.value.trim()]));
+  }
+
   async function load(db) {
     if (baseline) return;
     retry.hidden = true;
@@ -63,6 +67,7 @@ window.JournalSiteTextEditor = (() => {
     try {
       baseline = await copy.read(db);
       draw(baseline);
+      window.JournalSitePreview?.refresh();
       status.textContent = '';
     } catch (error) {
       status.textContent = ['42P01', 'PGRST205'].includes(error.code)
@@ -90,6 +95,7 @@ window.JournalSiteTextEditor = (() => {
             inputs.get(key).value = value || copy.fields[key].fallback;
           }
           status.textContent = 'Your changes are live on the journal.';
+          window.JournalSitePreview?.refresh();
         } catch (_) {
           status.textContent = 'The changes could not be saved. Your edits are still here. Try saving again.';
         }
@@ -97,5 +103,5 @@ window.JournalSiteTextEditor = (() => {
     };
   }
 
-  return { bind, load, reset, dirty: () => changes().size > 0 };
+  return { bind, load, reset, previewValues, dirty: () => changes().size > 0 };
 })();

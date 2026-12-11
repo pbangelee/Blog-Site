@@ -72,3 +72,11 @@
 .about-welcome .family-album-link span{display:inline-block;transition:translate .35s var(--ease-out)}
 .about-welcome .family-album-link:hover{color:var(--clay-deep);border-color:var(--clay)}
 .about-welcome .family-album-link:hover span{translate:0 3px}
+
+.family-viewer-preview[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  margin: auto;
+  box-shadow: 0 0 0 100vmax #38271fdb;
+}
