@@ -33,11 +33,6 @@ body[data-page="home"] .site-header:has(.site-nav.open){background:var(--paper)}
 .journal-story-image,.entry-card-photo{position:relative;display:block}
 .journal-story-image:after,.entry-card-photo:after{content:'Read entry →';position:absolute;left:14px;bottom:14px;background:#faf5edf2;color:#49372e;padding:9px 13px;border-radius:3px;font:600 .72rem/1.5 var(--sans);opacity:0;translate:0 6px;transition:opacity .2s ease,translate .2s ease;pointer-events:none}
 .journal-story:is(:hover,:focus-within) .journal-story-image:after,.entry-card:is(:hover,:focus-within) .entry-card-photo:after{opacity:1;translate:0 0}
-/* Restrained editorial markers and curved linework. */
-#home-stories-title:before,#home-themes-title:before,#home-journey-title:before{display:block;font:400 .65rem/1.5 var(--sans);letter-spacing:.15em;color:#9a4935;margin-bottom:9px}
-#home-stories-title:before{content:'01 / THE JOURNAL'}
-#home-themes-title:before{content:'02 / FIND A THREAD'}
-#home-journey-title:before{content:'03 / OUR JOURNEY'}
 .home-latest .section-heading .eyebrow,.journal-theme-intro .eyebrow,.journal-journey-band .section-heading .eyebrow{display:none}
 .journal-journey-band{border-bottom:1px solid var(--line)}
 .journal-theme-explorer{position:relative}

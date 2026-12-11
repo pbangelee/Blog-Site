@@ -7,7 +7,6 @@ window.JOURNAL_FAMILY_PHOTOS = [
     "width": 1365,
     "height": 2047,
     "alt": "Two people embracing beside the ocean, wearing green and blue.",
-    "caption": "Lorem ipsum dolor sit amet.",
     "largeWidth": 1365,
     "smallWidth": 560
   },
@@ -18,7 +17,6 @@ window.JOURNAL_FAMILY_PHOTOS = [
     "width": 1362,
     "height": 2048,
     "alt": "A group of four posing together on the sand.",
-    "caption": "Lorem ipsum dolor sit amet.",
     "largeWidth": 1362,
     "smallWidth": 559
   },
@@ -29,7 +27,6 @@ window.JOURNAL_FAMILY_PHOTOS = [
     "width": 1365,
     "height": 2048,
     "alt": "A group posing beside the beach grasses.",
-    "caption": "Lorem ipsum dolor sit amet.",
     "largeWidth": 1365,
     "smallWidth": 560
   },
@@ -40,7 +37,6 @@ window.JOURNAL_FAMILY_PHOTOS = [
     "width": 1019,
     "height": 1520,
     "alt": "Four people posing together near the dunes.",
-    "caption": "Lorem ipsum dolor sit amet.",
     "largeWidth": 1019,
     "smallWidth": 429
   },
@@ -51,7 +47,6 @@ window.JOURNAL_FAMILY_PHOTOS = [
     "width": 1362,
     "height": 2048,
     "alt": "Two people standing together by the waves.",
-    "caption": "Lorem ipsum dolor sit amet.",
     "largeWidth": 1362,
     "smallWidth": 559
   },
@@ -62,7 +57,6 @@ window.JOURNAL_FAMILY_PHOTOS = [
     "width": 1021,
     "height": 1531,
     "alt": "Four people standing together on the beach.",
-    "caption": "Lorem ipsum dolor sit amet.",
     "largeWidth": 1021,
     "smallWidth": 427
   },
@@ -73,7 +67,6 @@ window.JOURNAL_FAMILY_PHOTOS = [
     "width": 1365,
     "height": 2048,
     "alt": "A group in coordinated colors posing beside the ocean.",
-    "caption": "Lorem ipsum dolor sit amet.",
     "largeWidth": 1365,
     "smallWidth": 560
   },
@@ -84,7 +77,6 @@ window.JOURNAL_FAMILY_PHOTOS = [
     "width": 1184,
     "height": 781,
     "alt": "A group portrait beside the beach grasses.",
-    "caption": "Lorem ipsum dolor sit amet.",
     "largeWidth": 1184,
     "smallWidth": 640
   },
@@ -95,7 +87,6 @@ window.JOURNAL_FAMILY_PHOTOS = [
     "width": 2048,
     "height": 1365,
     "alt": "A group laughing together near the dunes.",
-    "caption": "Lorem ipsum dolor sit amet.",
     "largeWidth": 2048,
     "smallWidth": 840
   },
@@ -106,7 +97,6 @@ window.JOURNAL_FAMILY_PHOTOS = [
     "width": 1365,
     "height": 2048,
     "alt": "Two people holding hands as they walk along the water.",
-    "caption": "Lorem ipsum dolor sit amet.",
     "largeWidth": 1365,
     "smallWidth": 560
   },
@@ -117,7 +107,6 @@ window.JOURNAL_FAMILY_PHOTOS = [
     "width": 1365,
     "height": 2047,
     "alt": "Two people walking together beside the waves.",
-    "caption": "Lorem ipsum dolor sit amet.",
     "largeWidth": 1365,
     "smallWidth": 560
   },
@@ -128,7 +117,6 @@ window.JOURNAL_FAMILY_PHOTOS = [
     "width": 935,
     "height": 1663,
     "alt": "Two people looking at each other beside the ocean.",
-    "caption": "Lorem ipsum dolor sit amet.",
     "largeWidth": 935,
     "smallWidth": 360
   },
@@ -139,7 +127,6 @@ window.JOURNAL_FAMILY_PHOTOS = [
     "width": 2048,
     "height": 1365,
     "alt": "A large group portrait on the beach.",
-    "caption": "Lorem ipsum dolor sit amet.",
     "largeWidth": 2048,
     "smallWidth": 840
   },
@@ -150,7 +137,6 @@ window.JOURNAL_FAMILY_PHOTOS = [
     "width": 2048,
     "height": 1365,
     "alt": "Two people embracing with the waves in the background.",
-    "caption": "Lorem ipsum dolor sit amet.",
     "largeWidth": 2048,
     "smallWidth": 640
   },
@@ -161,7 +147,6 @@ window.JOURNAL_FAMILY_PHOTOS = [
     "width": 2048,
     "height": 1365,
     "alt": "A group posing together with the ocean behind them.",
-    "caption": "Lorem ipsum dolor sit amet.",
     "largeWidth": 2048,
     "smallWidth": 840
   }
@@ -170,12 +155,12 @@ window.JOURNAL_FAMILY_PHOTOS = [
 // Album sections follow the family's requested groups. Photo indexes are zero-based.
 // Names and household captions remain placeholders until supplied by the family.
 window.JOURNAL_FAMILY_GROUPS = [
- {id:'us',title:'The two of us',note:'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',photos:[0,4,9,10,11,13]},
- {id:'original-kids',title:'Our children',note:'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',photos:[8,14,6]},
- {id:'grandkids',title:'Our grandkids',note:'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',photos:[2,1,12]}
+ {id:'us',title:'The two of us',photos:[0,4,9,10,11,13]},
+ {id:'original-kids',title:'Our children',photos:[8,14,6]},
+ {id:'grandkids',title:'Our grandkids',photos:[2,1,12]}
 ];
 
 // "Our families" is hidden for now. Its photographs are still in images/family/ and in the list above
 // (photos 4, 6 and 8 here; photo 3 now lives in Our grandkids). To bring the section back, add this line
 // to JOURNAL_FAMILY_GROUPS above:
-//   {id:'families',title:'Our families',note:'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',photos:[3,5,7]},
+//   {id:'families',title:'Our families',photos:[3,5,7]},

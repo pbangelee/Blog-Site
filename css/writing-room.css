@@ -473,3 +473,19 @@ body.guided-room{
   .review-mode .guided-footer{position:sticky}
   .success-screen{margin:16px auto;padding:28px 18px}
 }
+
+#site-text-form {
+  max-width: 44rem;
+}
+
+#site-text-fields fieldset {
+  min-width: 0;
+  margin: 24px 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+}
+
+#site-text-fields legend {
+  padding-inline: 6px;
+  font-weight: 600;
+}

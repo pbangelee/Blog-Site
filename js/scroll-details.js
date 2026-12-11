@@ -8,7 +8,7 @@
   queued=false;
   const header=document.querySelector('#site-header');
   if(header){
-   const hero=document.querySelector('.photo-led-opening');
+   const hero=document.querySelector('.photo-led-opening, .home-opening[data-photo]');
    const height=header.getBoundingClientRect().height;
    const rect=hero?.getBoundingClientRect();
    // Reach full tan when the photo's bottom reaches the bottom of the fixed bar.

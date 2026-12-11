@@ -76,3 +76,7 @@ Open this folder in VS Code and use Live Server on `index.html`. The public site
 - `demo-content.html`, `DEMO.md`: optional fictional demo content tools
 
 Older design notes remain in the folder as references. `WRITING-ROOM-REVISION.md` describes the current version.
+
+## Edit public site text
+
+Run `backend/upgrade-site-copy.sql` once in the Supabase SQL Editor. Then sign in to the Writing Room and open **Site text** to update the homepage, About Us, Journey, Photos, and footer. Saving publishes the wording. Clearing a field restores the original wording.
