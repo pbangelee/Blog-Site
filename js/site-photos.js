@@ -58,23 +58,63 @@ window.JournalSitePhotos = (() => {
     await discardIfUnused(db, previous.path);
   }
 
-  async function apply(db) {
-    const target = document.querySelector('img[data-site-photo]');
-    if (!target) return;
-    const { data, error } = await db.from(table).select(columns)
-      .eq('slot', target.dataset.sitePhoto).maybeSingle();
-    if (error || !data) return;
-    const source = await signedUrl(db, data.path);
-    const replacement = new Image();
-    replacement.fetchPriority = target.fetchPriority;
-    replacement.src = source;
-    await replacement.decode();
-    if (!target.isConnected) return;
-    target.src = source;
-    target.removeAttribute('srcset');
-    target.removeAttribute('sizes');
-    target.alt = data.alt;
+  function forReaders(connect, slots) {
+    const requested = new WeakSet();
+    const pending = new WeakMap();
+    const signed = new Map();
+    const replacements = Promise.resolve().then(async () => {
+      const { data, error } = await connect().from(table).select(columns).in('slot', slots);
+      if (error) throw error;
+      return new Map(data.map(row => [row.slot, row]));
+    }).catch(() => new Map());
+
+    async function show(target, slot) {
+      const request = Symbol(slot);
+      pending.set(target, request);
+      try {
+        const row = (await replacements).get(slot);
+        if (!row || pending.get(target) !== request) return;
+        if (!signed.has(row.path)) {
+          signed.set(row.path, signedUrl(connect(), row.path).catch(error => {
+            signed.delete(row.path);
+            throw error;
+          }));
+        }
+        const source = await signed.get(row.path);
+        if (pending.get(target) !== request) return;
+        const replacement = new Image();
+        replacement.fetchPriority = target.fetchPriority;
+        replacement.src = source;
+        await replacement.decode();
+        if (!target.isConnected || pending.get(target) !== request) return;
+        target.src = source;
+        target.removeAttribute('srcset');
+        target.removeAttribute('sizes');
+        if (target.alt) target.alt = row.alt;
+      } catch (_) {
+        // Leave the bundled photo in view if its replacement cannot load.
+      }
+    }
+
+    const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        show(target, target.dataset.sitePhoto);
+      }
+    }, { rootMargin: '200px' }) : null;
+
+    function apply() {
+      for (const target of document.querySelectorAll('img[data-site-photo]')) {
+        if (requested.has(target)) continue;
+        requested.add(target);
+        if (observer && target.loading === 'lazy') observer.observe(target);
+        else show(target, target.dataset.sitePhoto);
+      }
+    }
+
+    return { apply, show };
   }
 
-  return { signedUrl, list, save, restore, apply };
+  return { signedUrl, list, save, restore, forReaders };
 })();

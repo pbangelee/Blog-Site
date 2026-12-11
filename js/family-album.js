@@ -12,7 +12,7 @@ window.JournalFamilyAlbum=(()=>{
     const tiles=groups.filter(g=>g.photos.length).map(g=>{
       const p=photos[covers[g.id]??g.photos[0]]||photos[g.photos[0]],n=g.photos.length;
       return `<button type="button" class="about-tile" data-open-group="${esc(g.id)}" aria-label="${esc(g.title)}, ${n} ${n===1?'photograph':'photographs'}. Open the photographs.">
-        <span class="about-tile-photo"><img src="${esc(p.thumb)}" srcset="${esc(p.thumb)} ${p.smallWidth}w, ${esc(p.src)} ${p.largeWidth}w" sizes="(max-width:900px) 46vw, 280px" width="${p.width}" height="${p.height}" alt="" loading="lazy" decoding="async"></span>
+        <span class="about-tile-photo"><img data-site-photo="${esc(p.id)}" src="${esc(p.thumb)}" srcset="${esc(p.thumb)} ${p.smallWidth}w, ${esc(p.src)} ${p.largeWidth}w" sizes="(max-width:900px) 46vw, 280px" width="${p.width}" height="${p.height}" alt="" loading="lazy" decoding="async"></span>
         <span class="about-tile-label"><span class="about-tile-name">${esc(g.title)}</span><span class="about-tile-count">${n} ${n===1?'photo':'photos'} <span aria-hidden="true">→</span></span></span>
       </button>`;}).join('');
     return `<div class="about-page">
@@ -40,13 +40,14 @@ window.JournalFamilyAlbum=(()=>{
     <dialog id="family-viewer" class="family-viewer" aria-labelledby="family-viewer-heading"><div class="family-viewer-toolbar"><h2 id="family-viewer-heading">Family photograph</h2><button type="button" id="family-viewer-close" class="v-btn">Close ×</button></div><p id="family-viewer-count" role="status" aria-live="polite"></p><figure><img id="family-viewer-image" alt=""><figcaption id="family-viewer-caption"></figcaption></figure><p id="family-photo-error" role="alert" hidden>This photograph could not load. <button type="button" id="family-photo-retry" class="v-btn">Try again</button></p><div class="family-viewer-controls"><button type="button" id="family-viewer-prev" class="v-btn">← Previous</button><button type="button" id="family-viewer-next" class="v-btn">Next →</button></div></dialog>`;
   }
 
-  function bind(){
+  function bind(publicPhotos){
     const $=s=>document.querySelector(s),dialog=$('#family-viewer');if(!dialog)return;
     const image=$('#family-viewer-image');let index=0,opener=null,touch=null,viewerGroup=groups[0]?.id,active=[];
     function show(next){
       const position=((next%active.length)+active.length)%active.length;index=active[position];const p=photos[index];
       $('#family-viewer-prev').disabled=active.length<2;$('#family-viewer-next').disabled=active.length<2;
       $('#family-photo-error').hidden=true;image.hidden=false;image.src=p.src;image.alt=p.alt;
+      publicPhotos?.show(image, p.id);
       const caption=$('#family-viewer-caption');
       caption.textContent=p.caption||'';
       caption.hidden=!p.caption;

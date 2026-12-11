@@ -1,12 +1,17 @@
 window.JournalSitePhotoEditor = (() => {
   const photos = window.JournalSitePhotos;
   const config = window.JOURNAL_CONFIG;
+  const familyPhotos = window.JOURNAL_FAMILY_PHOTOS || [];
+  const familyGroups = window.JOURNAL_FAMILY_GROUPS || [];
   const defaults = {
     home: { src: `${config.heroPhoto || 'images/hero/home'}-900.webp`, alt: config.welcomePhotoAlt },
-    about: { src: config.aboutPhoto, alt: config.aboutPhotoAlt }
+    about: { src: config.aboutPhoto, alt: config.aboutPhotoAlt },
+    ...Object.fromEntries(familyPhotos.map(photo => [photo.id, { src: photo.thumb, alt: photo.alt }]))
   };
-  const controls = [...document.querySelectorAll('[data-photo-slot]')];
+  const pageForms = [...document.querySelectorAll('[data-photo-slot]')];
   const tools = document.querySelector('#site-photo-tools');
+  const album = document.querySelector('#site-family-photo-groups');
+  const template = document.querySelector('#site-family-photo-form');
   const retry = document.querySelector('#retry-site-photos');
   const status = document.querySelector('#site-photo-status');
   let rows;
@@ -25,7 +30,7 @@ window.JournalSitePhotoEditor = (() => {
     if (!row) return;
     try {
       const source = await photos.signedUrl(db, row.path);
-      if (session !== activeSession) return;
+      if (session !== activeSession || rows.get(slot) !== row) return;
       image.alt = row.alt;
       image.src = source;
     } catch (_) {
@@ -33,10 +38,36 @@ window.JournalSitePhotoEditor = (() => {
     }
   }
 
+  function renderFamily(db) {
+    for (const group of familyGroups) {
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      const grid = document.createElement('div');
+      const items = group.photos.map(index => familyPhotos[index]).filter(Boolean);
+      if (!items.length) continue;
+
+      summary.textContent = group.title;
+      grid.className = 'site-photo-grid';
+      details.append(summary, grid);
+      details.addEventListener('toggle', () => {
+        if (!details.open || grid.childElementCount || !rows) return;
+        items.forEach((photo, index) => {
+          const form = template.content.firstElementChild.cloneNode(true);
+          form.dataset.photoSlot = photo.id;
+          form.querySelector('h3').textContent = `Photo ${index + 1}`;
+          grid.append(form);
+          updatePreview(db, form);
+        });
+      });
+      album.append(details);
+    }
+  }
+
   function reset() {
     session++;
     rows = undefined;
-    controls.forEach(form => form.reset());
+    pageForms.forEach(form => form.reset());
+    album.replaceChildren();
     tools.hidden = true;
     retry.hidden = true;
     status.textContent = '';
@@ -51,7 +82,8 @@ window.JournalSitePhotoEditor = (() => {
       const saved = await photos.list(db);
       if (session !== activeSession) return;
       rows = new Map(saved.map(row => [row.slot, row]));
-      await Promise.all(controls.map(form => updatePreview(db, form)));
+      renderFamily(db);
+      await Promise.all(pageForms.map(form => updatePreview(db, form)));
       if (session !== activeSession) return;
       tools.hidden = false;
       status.textContent = '';
@@ -66,43 +98,55 @@ window.JournalSitePhotoEditor = (() => {
 
   function bind(guard, connection, compress) {
     retry.onclick = () => guard(() => load(connection()));
-    for (const form of controls) {
+    tools.addEventListener('change', event => {
+      if (!event.target.matches('input[name=photo]')) return;
+      const form = event.target.form;
       const slot = form.dataset.photoSlot;
-      form.elements.photo.onchange = () => {
-        const previousAlt = rows.get(slot)?.alt || defaults[slot].alt;
-        if (form.elements.photo.files.length && form.elements.alt.value === previousAlt) {
-          form.elements.alt.value = '';
-        }
-      };
-      form.onsubmit = event => {
-        event.preventDefault();
-        guard(async () => {
-          const previous = rows.get(slot);
-          const selected = form.elements.photo.files[0];
-          const alt = form.elements.alt.value.trim();
+      const previousAlt = rows.get(slot)?.alt || defaults[slot].alt;
+      if (event.target.files.length && form.elements.alt.value === previousAlt) {
+        form.elements.alt.value = '';
+      }
+    });
+
+    tools.addEventListener('submit', event => {
+      const form = event.target;
+      const slot = form.dataset.photoSlot;
+      if (!slot) return;
+      event.preventDefault();
+      guard(async () => {
+        const previous = rows.get(slot);
+        const selected = form.elements.photo.files[0];
+        const alt = form.elements.alt.value.trim();
+        const result = form.querySelector('[data-photo-result]') || status;
+        const activeSession = session;
+        result.textContent = 'Preparing your photo…';
+        try {
           if (!selected && !previous) throw new Error('Choose a replacement photo first.');
           if (!alt) throw new Error('Enter a short description of the photo.');
-          const activeSession = session;
-          status.textContent = 'Preparing your photo…';
-          try {
-            const image = selected ? await compress(selected, { maxEdge: 1600, quality: .8 }) : null;
-            if (image?.size > 1500000) throw new Error('This photo is still too large after resizing. Try a smaller file.');
-            if (session !== activeSession) return;
-            const db = connection();
-            const saved = await photos.save(db, slot, previous, alt, image);
-            if (session !== activeSession) return;
-            rows.set(slot, saved);
-            await updatePreview(db, form);
-            if (session === activeSession) status.textContent = 'Your photo is live on the journal.';
-          } catch (error) {
-            if (session === activeSession) status.textContent = error.message || 'The photo could not be saved. Try again.';
-          }
-        });
-      };
+          const image = selected ? await compress(selected, { maxEdge: 1600, quality: .8 }) : null;
+          if (image?.size > 1500000) throw new Error('This photo is still too large after resizing. Try a smaller file.');
+          if (session !== activeSession) return;
+          const db = connection();
+          const saved = await photos.save(db, slot, previous, alt, image);
+          if (session !== activeSession) return;
+          rows.set(slot, saved);
+          await updatePreview(db, form);
+          if (session === activeSession) result.textContent = 'Your photo is live on the journal.';
+        } catch (error) {
+          if (session === activeSession) result.textContent = error.message || 'The photo could not be saved. Try again.';
+        }
+      });
+    });
 
-      form.querySelector('[data-reset-photo]').onclick = () => guard(async () => {
+    tools.addEventListener('click', event => {
+      const button = event.target.closest('[data-reset-photo]');
+      if (!button) return;
+      const form = button.form;
+      guard(async () => {
+        const slot = form.dataset.photoSlot;
         const previous = rows.get(slot);
         if (!previous) return;
+        const result = form.querySelector('[data-photo-result]') || status;
         const activeSession = session;
         const db = connection();
         try {
@@ -110,12 +154,12 @@ window.JournalSitePhotoEditor = (() => {
           if (session !== activeSession) return;
           rows.delete(slot);
           await updatePreview(db, form);
-          if (session === activeSession) status.textContent = 'The original photo is back on the journal.';
+          if (session === activeSession) result.textContent = 'The original photo is back on the journal.';
         } catch (error) {
-          if (session === activeSession) status.textContent = error.message || 'The original photo could not be restored. Try again.';
+          if (session === activeSession) result.textContent = error.message || 'The original photo could not be restored. Try again.';
         }
       });
-    }
+    });
   }
 
   return { bind, load, reset };

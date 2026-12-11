@@ -2,6 +2,10 @@
 /* Along the Way: shared page logic. Each page sets <body data-page="..."> */
 const J = window.JOURNAL, Journey=window.JournalJourney, config=window.JOURNAL_CONFIG||{};
 const siteCopy = window.JournalSiteCopy;
+const publicPhotos = window.JournalBackend?.configured ? window.JournalSitePhotos?.forReaders(
+  () => window.JournalBackend.connect(),
+  [document.body.dataset.page === 'home' ? 'home' : 'about', ...(window.JOURNAL_FAMILY_PHOTOS || []).map(photo => photo.id)]
+) : undefined;
 let siteCopyValues;
 let visiblePeriods=Journey.visiblePeriods();
 let fetching=false;
@@ -95,7 +99,7 @@ const pages = {
     const usedThemes=Journey.themes.filter(id=>newestFirst.some(e=>(e.themes||[]).includes(id)));
     const real=allPhotos().slice(-12).reverse();
     const familyPhotos=window.JOURNAL_FAMILY_PHOTOS||[];
-    const familyImage=(p,{eager=false,sizes='(max-width:760px) 40vw, 240px'}={})=>`<img src="${attr(eager?p.src:p.thumb)}" srcset="${attr(p.thumb)} ${p.smallWidth}w, ${attr(p.src)} ${p.largeWidth}w" sizes="${sizes}" width="${p.width}" height="${p.height}" alt="${attr(p.alt)}" loading="${eager?'eager':'lazy'}" decoding="async"${eager?' fetchpriority="high"':''}>`;
+    const familyImage=(p,{eager=false,sizes='(max-width:760px) 40vw, 240px'}={})=>`<img data-site-photo="${attr(p.id)}" src="${attr(eager?p.src:p.thumb)}" srcset="${attr(p.thumb)} ${p.smallWidth}w, ${attr(p.src)} ${p.largeWidth}w" sizes="${sizes}" width="${p.width}" height="${p.height}" alt="${attr(p.alt)}" loading="${eager?'eager':'lazy'}" decoding="async"${eager?' fetchpriority="high"':''}>`;
     const arrow='';
     const heroBase=config.heroPhoto||'images/hero/home';
     const opening=`<section class="home-opening"${config.welcomePhoto?' data-photo':''} aria-labelledby="home-title">
@@ -184,7 +188,7 @@ const pages = {
   },
 
   about() {
-    if(window.JournalFamilyAlbum){$('#main').innerHTML=window.JournalFamilyAlbum.markup(config);window.JournalFamilyAlbum.bind();document.title='About Us | Along the Way';return;}
+    if(window.JournalFamilyAlbum){$('#main').innerHTML=window.JournalFamilyAlbum.markup(config);window.JournalFamilyAlbum.bind(publicPhotos);document.title='About Us | Along the Way';return;}
     document.title='About Us | Along the Way';
     const photo=config.aboutPhoto||config.welcomePhoto;
     $('#main').innerHTML=`<header class="container narrow page-head"><p class="eyebrow">Hello, friends</p><h1>About Us</h1><p>${attr(config.aboutHeading||'A journey of faith, service, and becoming.')}</p></header><section class="container about-us ${photo?'with-photo':''}">${photo?img({src:photo,alt:config.aboutPhotoAlt||config.welcomePhotoAlt||'Our mission journey'},'about-portrait',true):''}<div class="prose"><h2>${attr(config.aboutNames||'Welcome to our little corner of the field.')}</h2>${(config.aboutParagraphs||['We are serving as mission leaders in San Diego, California, with The Church of Jesus Christ of Latter-day Saints.','Along the Way is where we share the moments, photographs, and lessons we want to remember from these years of service. Thank you for being part of the journey.']).map(text=>`<p>${attr(text)}</p>`).join('')}<p class="about-location">San Diego, California · Mission service</p><p><a class="btn" href="chapters.html">Explore the journey ↗</a></p></div></section><section class="container narrow about-note"></section>`;
@@ -254,11 +258,6 @@ function reveal() {
   } catch (err) { document.querySelectorAll(".reveal").forEach(el => el.classList.add("in")); }
 }
 buildChrome();
-if (window.JournalSitePhotos && window.JournalBackend?.configured) {
-  Promise.resolve()
-    .then(() => window.JournalSitePhotos.apply(window.JournalBackend.connect()))
-    .catch(() => { /* Keep the bundled photograph if the replacement fails to load. */ });
-}
 if (siteCopy && window.JournalBackend?.configured) {
   Promise.resolve()
     .then(() => siteCopy.read(window.JournalBackend.connect()))
@@ -278,6 +277,7 @@ if(window.JournalBackend?.configured&&!['about','story'].includes(document.body.
     const titles={story:'About Us',chapters:'The Journey',entries:'The Journey',gallery:'Our Photographs',about:'About Us',chapter:'The Journey',entry:'Along the Way'};
     $('#main').innerHTML=`<header class="container narrow page-head"><h1>${titles[page]||'Along the Way'}</h1></header>`;
   }
+  publicPhotos?.apply();
   $('#main').setAttribute('aria-busy','true');
   try{await window.JournalBackend.publishedJournal();}
   catch (_) {
@@ -298,6 +298,7 @@ chapters=[...J.chapters].sort((a,b)=>a.order-b.order);
 orderedEntries=[...J.entries].sort(byDate);newestFirst=[...J.entries].sort((a,b)=>byDate(b,a));
 pages[document.body.dataset.page]();
 if (siteCopyValues) siteCopy.apply(siteCopyValues);
+publicPhotos?.apply();
 // Restore after asynchronous loading has rebuilt the list on a Back navigation.
 if(browsePage){
   window.addEventListener('pagehide',()=>{try{sessionStorage.setItem('along-the-way-scroll:'+location.href,String(window.scrollY));}catch(_){}});

@@ -490,7 +490,7 @@ body.guided-room{
   font-weight: 600;
 }
 
-#site-photo-tools {
+#site-photo-tools .site-photo-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   gap: 24px;
@@ -507,4 +507,31 @@ body.guided-room{
   aspect-ratio: 3 / 2;
   object-fit: cover;
   margin-bottom: 18px;
+}
+
+.site-family-editor {
+  margin-top: 32px;
+}
+
+.site-family-editor details {
+  margin-block: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+}
+
+.site-family-editor summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.site-family-editor .site-photo-grid {
+  margin-top: 14px;
+}
+
+#site-photo-tools [data-photo-result]:empty {
+  display: none;
+}
+
+#site-photo-tools [data-photo-result] {
+  margin: 12px 0 0;
 }
