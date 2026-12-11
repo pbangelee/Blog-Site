@@ -74,7 +74,8 @@ body[data-page="home"] .site-header:has(.site-nav.open) :is(.menu-toggle, .site-
   min-height: max(460px, 100svh);
   grid-template-rows: auto 1fr auto;
   align-content: stretch;
-  padding: clamp(88px, 13svh, 125px) 20px 12px;
+  --opening-top: clamp(88px, 13svh, 125px);
+  padding: var(--opening-top) 20px 12px;
   overflow: hidden;
   background: #62718b;
   color: var(--cream);
@@ -177,7 +178,7 @@ body[data-page="home"] .home-latest {
 
 @media (max-width: 760px) {
   .home-opening[data-photo] {
-    padding-top: 30px;
+    --opening-top: 30px;
   }
 
   .home-opening-photo {
@@ -191,17 +192,51 @@ body[data-page="home"] .home-latest {
 
 @media (max-width: 480px) {
   .home-opening[data-photo] {
-    padding-top: 72px;
+    --opening-top: 72px;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .home-opening-photo {
-    animation: settle-home-photo .9s ease-out both;
+  .home-title-card .home-opening[data-photo]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(#8b92b2, #a6abc7);
+    animation: home-opening-dusk-out 1s ease .65s both;
+  }
+
+  .home-title-card .home-opening[data-photo] #home-title {
+    z-index: 1;
+    animation: home-opening-title-in 1.85s cubic-bezier(.45, 0, .25, 1) both;
+  }
+
+  .home-title-card .home-opening[data-photo] .home-opening-copy {
+    z-index: 1;
+    animation: home-opening-copy-in .5s ease 1.55s both;
+  }
+
+  .home-title-card body:has(.home-opening[data-photo]) .site-header {
+    animation: home-opening-copy-in .45s ease 1.2s both;
   }
 }
 
-@keyframes settle-home-photo {
-  from { transform: scale(1.035); }
-  to { transform: scale(1); }
+@keyframes home-opening-dusk-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes home-opening-title-in {
+  0%, 35% {
+    transform: translateY(calc(50svh - var(--opening-top) - 50%));
+  }
+
+  0% { opacity: 0; filter: blur(7px); }
+  30%, 100% { opacity: 1; filter: none; }
+  100% { transform: translateY(0); }
+}
+
+@keyframes home-opening-copy-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
