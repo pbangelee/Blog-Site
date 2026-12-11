@@ -80,3 +80,7 @@ Older design notes remain in the folder as references. `WRITING-ROOM-REVISION.md
 ## Edit public site text
 
 Run `backend/upgrade-site-copy.sql` once in the Supabase SQL Editor. Then sign in to the Writing Room and open **Site text** to update the homepage, About Us, Journey, Photos, and footer. Saving publishes the wording. Clearing a field restores the original wording.
+
+## Edit site photos
+
+Run `backend/upgrade-site-photos.sql` in the Supabase SQL Editor. In the Writing Room, open **Site photos** to replace the homepage opening photo or About Us portrait. The editor resizes uploads before publishing. Use **Restore original** to bring back the bundled photograph.

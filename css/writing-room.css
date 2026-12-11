@@ -489,3 +489,22 @@ body.guided-room{
   padding-inline: 6px;
   font-weight: 600;
 }
+
+#site-photo-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 24px;
+}
+
+#site-photo-tools form {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+}
+
+#site-photo-tools img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  margin-bottom: 18px;
+}

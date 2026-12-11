@@ -99,7 +99,7 @@ const pages = {
     const arrow='';
     const heroBase=config.heroPhoto||'images/hero/home';
     const opening=`<section class="home-opening"${config.welcomePhoto?' data-photo':''} aria-labelledby="home-title">
-      ${config.welcomePhoto?`<img class="home-opening-photo" src="${attr(heroBase)}-1600.webp" srcset="${attr(heroBase)}-900.webp 900w, ${attr(heroBase)}-1600.webp 1600w, ${attr(heroBase)}-2560.webp 2560w" sizes="100vw" width="2560" height="1707" alt="${attr(config.welcomePhotoAlt||'')}" fetchpriority="high" decoding="async">`:''}
+      ${config.welcomePhoto?`<img class="home-opening-photo" data-site-photo="home" src="${attr(heroBase)}-1600.webp" srcset="${attr(heroBase)}-900.webp 900w, ${attr(heroBase)}-1600.webp 1600w, ${attr(heroBase)}-2560.webp 2560w" sizes="100vw" width="2560" height="1707" alt="${attr(config.welcomePhotoAlt||'')}" fetchpriority="high" decoding="async">`:''}
       <h1 id="home-title" data-site-copy="home_title"><picture><source media="(max-width: 760px)" srcset="images/brand/logo-stacked.svg"><img src="images/brand/logo-horizontal.svg" alt="Along the Way" width="1806" height="476"></picture></h1>
       <div class="home-opening-copy">
         <p class="home-opening-intro" data-site-copy="home_intro">${attr(config.welcomeIntro || 'A journey of faith, family, and service.')}</p>
@@ -254,6 +254,11 @@ function reveal() {
   } catch (err) { document.querySelectorAll(".reveal").forEach(el => el.classList.add("in")); }
 }
 buildChrome();
+if (window.JournalSitePhotos && window.JournalBackend?.configured) {
+  Promise.resolve()
+    .then(() => window.JournalSitePhotos.apply(window.JournalBackend.connect()))
+    .catch(() => { /* Keep the bundled photograph if the replacement fails to load. */ });
+}
 if (siteCopy && window.JournalBackend?.configured) {
   Promise.resolve()
     .then(() => siteCopy.read(window.JournalBackend.connect()))

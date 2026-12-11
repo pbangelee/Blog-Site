@@ -24,7 +24,7 @@ window.JournalFamilyAlbum=(()=>{
           <div class="about-letter"><div data-site-copy="about_body">${(config.aboutParagraphs||[]).map(t=>`<p>${esc(t)}</p>`).join('')}</div>${config.aboutNames?`<p class="about-sign">${esc(config.aboutNames)}</p>`:''}</div>
           <a class="family-album-link" href="#our-family">Meet our family <span aria-hidden="true">↓</span></a>
         </div>
-        ${hero?`<figure class="about-welcome-photo"><img src="${esc(hero.src)}" width="${hero.width}" height="${hero.height}" alt="${esc(hero.alt)}" fetchpriority="high" decoding="async"></figure>`:''}
+        ${hero?`<figure class="about-welcome-photo"><img data-site-photo="about" src="${esc(hero.src)}" width="${hero.width}" height="${hero.height}" alt="${esc(hero.alt)}" fetchpriority="high" decoding="async"></figure>`:''}
       </header>
       <section class="container about-people" id="our-family" aria-labelledby="about-people-heading">
         <div class="about-people-head"><div><p class="eyebrow">The people along the way</p><h2 id="about-people-heading" data-site-copy="about_family_heading">Our family</h2></div></div>
