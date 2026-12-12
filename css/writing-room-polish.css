@@ -261,3 +261,10 @@ body.guided-room{--paper:#f8f5f0;--card:#fffdfa;--ink:#493a32;--ink-soft:#796b61
     width:100%;
   }
 }
+
+/* One layout for every Writing Room screen: same left edge, same heading style. */
+#ideas-panel,#organization-panel,#trash-panel{max-width:900px;margin:0}
+.organization-intro{padding:0 0 24px;margin-bottom:28px}
+.organization-intro h1{font-size:clamp(1.65rem,4.5vw,2rem);font-weight:600;letter-spacing:-.02em;margin-bottom:.25em}
+.organization-intro p{font-size:1rem;margin:0}
+.organization-intro .room-eyebrow{margin-bottom:12px}

@@ -10,6 +10,8 @@ window.JournalSitePhotoEditor = (() => {
   };
   const pageForms = [...document.querySelectorAll('[data-photo-slot]')];
   const tools = document.querySelector('#site-photo-tools');
+  const areas = () => document.querySelectorAll('[data-photo-area]');
+  const cardPreviews = new Map();
   const album = document.querySelector('#site-family-photo-groups');
   const template = document.querySelector('#site-family-photo-form');
   const retry = document.querySelector('#retry-site-photos');
@@ -25,7 +27,9 @@ window.JournalSitePhotoEditor = (() => {
     const image = form.querySelector('img');
     const activeSession = session;
     form.reset();
+    releaseCardPreview(slot);
     form.elements.alt.value = row?.alt || defaults[slot].alt || '';
+    syncCard(form);
     form.querySelector('[data-reset-photo]').hidden = !row;
     image.alt = defaults[slot].alt || '';
     image.src = defaults[slot].src;
@@ -40,6 +44,27 @@ window.JournalSitePhotoEditor = (() => {
     }
   }
 
+  function savedAlt(slot) {
+    return rows?.get(slot)?.alt || defaults[slot].alt || '';
+  }
+
+  function releaseCardPreview(slot) {
+    const url = cardPreviews.get(slot);
+    if (url) URL.revokeObjectURL(url);
+    cardPreviews.delete(slot);
+  }
+
+  // Show what is about to change on the card itself, and only offer Save when something did.
+  function syncCard(form) {
+    const file = form.elements.photo.files[0];
+    const altChanged = form.elements.alt.value.trim() !== savedAlt(form.dataset.photoSlot);
+    const changed = Boolean(file) || altChanged;
+    form.classList.toggle('is-edited', changed);
+    form.querySelector('[data-save-photo]').setAttribute('aria-disabled', String(!changed));
+    form.querySelector('[data-cancel-photo]').hidden = !changed;
+    form.querySelector('[data-photo-badge]').hidden = !file;
+  }
+
   function renderFamily(db) {
     for (const group of familyGroups) {
       const details = document.createElement('details');
@@ -48,8 +73,10 @@ window.JournalSitePhotoEditor = (() => {
       const items = group.photos.map(index => familyPhotos[index]).filter(Boolean);
       if (!items.length) continue;
 
-      summary.textContent = group.title;
-      grid.className = 'site-photo-grid';
+      summary.innerHTML = '<span class="album-group-title"></span><span class="album-group-count"></span>';
+      summary.querySelector('.album-group-title').textContent = group.title;
+      summary.querySelector('.album-group-count').textContent = `${items.length} ${items.length === 1 ? 'photo' : 'photos'}`;
+      grid.className = 'site-photo-grid album-grid';
       details.append(summary, grid);
       details.addEventListener('toggle', () => {
         if (!details.open || grid.childElementCount || !rows) return;
@@ -70,9 +97,10 @@ window.JournalSitePhotoEditor = (() => {
     rows = undefined;
     publishedDuringPreview.clear();
     releaseDraftFiles();
-    pageForms.forEach(form => form.reset());
+    for (const slot of [...cardPreviews.keys()]) releaseCardPreview(slot);
+    pageForms.forEach(form => { form.reset(); syncCard(form); });
     album.replaceChildren();
-    tools.hidden = true;
+    areas().forEach(area => { area.hidden = true; });
     retry.hidden = true;
     status.textContent = '';
   }
@@ -113,7 +141,7 @@ window.JournalSitePhotoEditor = (() => {
     if (rows) return;
     const activeSession = session;
     retry.hidden = true;
-    status.textContent = 'Loading site photos…';
+    status.textContent = 'Loading your site photos…';
     try {
       const saved = await photos.list(db);
       if (session !== activeSession) return;
@@ -121,13 +149,13 @@ window.JournalSitePhotoEditor = (() => {
       renderFamily(db);
       await Promise.all(pageForms.map(form => updatePreview(db, form)));
       if (session !== activeSession) return;
-      tools.hidden = false;
+      areas().forEach(area => { area.hidden = false; });
       status.textContent = '';
     } catch (error) {
       if (session !== activeSession) return;
       status.textContent = ['42P01', 'PGRST205'].includes(error.code)
-        ? 'Site photos need a one-time database update. Run backend/upgrade-site-photos.sql in Supabase.'
-        : 'Site photos could not load. Please try again.';
+        ? 'Changing site photos needs a one-time database update. Run backend/upgrade-site-photos.sql in Supabase.'
+        : 'Your site photos could not load.';
       retry.hidden = false;
     }
   }
@@ -142,6 +170,26 @@ window.JournalSitePhotoEditor = (() => {
       if (event.target.files.length && form.elements.alt.value === previousAlt) {
         form.elements.alt.value = '';
       }
+      releaseCardPreview(slot);
+      const file = event.target.files[0];
+      const result = form.querySelector('[data-photo-result]');
+      if (result) result.textContent = '';
+      if (file) {
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+          event.target.value = '';
+          if (result) result.textContent = 'Choose a JPEG, PNG or WebP photo.';
+        } else {
+          const url = URL.createObjectURL(file);
+          cardPreviews.set(slot, url);
+          form.querySelector('img').src = url;
+          if (!form.elements.alt.value) form.elements.alt.focus();
+        }
+      }
+      syncCard(form);
+    });
+
+    tools.addEventListener('input', event => {
+      if (event.target.name === 'alt' && event.target.form?.dataset.photoSlot) syncCard(event.target.form);
     });
 
     tools.addEventListener('submit', event => {
@@ -155,7 +203,9 @@ window.JournalSitePhotoEditor = (() => {
         const alt = form.elements.alt.value.trim();
         const result = form.querySelector('[data-photo-result]') || status;
         const activeSession = session;
-        result.textContent = 'Preparing your photo…';
+        if (!form.classList.contains('is-edited')) return;
+        result.textContent = selected ? 'Preparing and uploading your photo…' : 'Saving…';
+        form.querySelector('[data-save-photo]').setAttribute('aria-disabled', 'true');
         try {
           if (!selected && !previous) throw new Error('Choose a replacement photo first.');
           if (!alt) throw new Error('Enter a short description of the photo.');
@@ -169,17 +219,30 @@ window.JournalSitePhotoEditor = (() => {
           publishedDuringPreview.set(slot, saved);
           await updatePreview(db, form);
           window.JournalSitePreview?.refresh();
-          if (session === activeSession) result.textContent = 'Your photo is live on the journal.';
+          if (session === activeSession) result.textContent = 'Saved. Your photo is live on the journal.';
         } catch (error) {
-          if (session === activeSession) result.textContent = error.message || 'The photo could not be saved. Try again.';
+          if (session === activeSession) {
+            result.textContent = error.message || 'The photo could not be saved. Try again.';
+            syncCard(form);
+          }
         }
       });
     });
 
     tools.addEventListener('click', event => {
+      const cancel = event.target.closest('[data-cancel-photo]');
+      if (cancel) {
+        const form = cancel.form;
+        const result = form.querySelector('[data-photo-result]');
+        if (result) result.textContent = '';
+        updatePreview(connection(), form);
+        window.JournalSitePreview?.refresh();
+        return;
+      }
       const button = event.target.closest('[data-reset-photo]');
       if (!button) return;
       const form = button.form;
+      if (!confirm('Put the original photo back on the journal? Your replacement will be removed.')) return;
       guard(async () => {
         const slot = form.dataset.photoSlot;
         const previous = rows.get(slot);

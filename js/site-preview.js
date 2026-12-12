@@ -11,13 +11,22 @@ window.JournalSitePreview = (() => {
   let focus;
   let mode = 'phone';
   let queued = false;
+  let tabPage = 'Home';
+
+  function setToggles(open) {
+    toggles.forEach(toggle => {
+      toggle.setAttribute('aria-expanded', String(open));
+      const label = toggle.querySelector('[data-preview-label]');
+      if (label) label.textContent = open ? 'Hide preview' : 'Show preview';
+    });
+  }
 
   function resize() {
     if (panel.hidden) return;
     const width = mode === 'phone' ? 390 : 1120;
     const scale = Math.min(1, stage.clientWidth / width);
     if (!scale) return;
-    const height = Math.round(500 / scale);
+    const height = Math.round((stage.clientHeight || 500) / scale);
     frame.style.width = `${width}px`;
     frame.style.height = `${height}px`;
     frame.style.transform = `scale(${scale})`;
@@ -46,7 +55,7 @@ window.JournalSitePreview = (() => {
   function targetFor(input) {
     const slot = input.closest('[data-photo-slot]')?.dataset.photoSlot;
     if (slot) return { type: 'photo', key: slot, page: slot === 'home' ? 'Home' : 'About Us' };
-    if (!input.closest('#site-text-fields')) return null;
+    if (!input.closest('[data-text-area]')) return null;
     const field = window.JournalSiteCopy.fields[input.name];
     return field && { type: 'text', key: input.name, page: field.page };
   }
@@ -56,7 +65,24 @@ window.JournalSitePreview = (() => {
     page = undefined;
     frame.removeAttribute('src');
     window.JournalSitePhotoEditor.releaseDraftFiles();
-    toggles.forEach(button => button.setAttribute('aria-expanded', 'false'));
+    setToggles(false);
+  }
+
+  function open(button = toggles[0]) {
+    if (!panel.hidden) return;
+    opener = button;
+    panel.hidden = false;
+    setToggles(true);
+    focus = lastTarget?.page === tabPage ? lastTarget : null;
+    choose(tabPage === 'Footer' ? 'Home' : tabPage);
+    resize();
+  }
+
+  // The page tabs in the editor steer the preview too.
+  function show(next) {
+    tabPage = next;
+    focus = null;
+    if (!panel.hidden && next !== 'Footer') choose(next);
   }
 
   let opener;
@@ -67,13 +93,7 @@ window.JournalSitePreview = (() => {
         close();
         return;
       }
-      opener = button;
-      panel.hidden = false;
-      toggles.forEach(toggle => toggle.setAttribute('aria-expanded', 'true'));
-      const inPhotos = button.closest('#site-photos-panel');
-      focus = lastTarget && (inPhotos ? lastTarget.type === 'photo' : lastTarget.type === 'text') ? lastTarget : null;
-      choose(focus?.page === 'Footer' ? 'Home' : focus?.page || 'Home');
-      resize();
+      open(button);
       if (matchMedia('(max-width: 900px)').matches) panel.scrollIntoView({ block: 'start' });
     };
   }
@@ -128,5 +148,5 @@ window.JournalSitePreview = (() => {
     if (matches(candidate) && focus === target) focus = null;
   }
 
-  return { close, matches, draft, focused, refresh };
+  return { open, close, show, matches, draft, focused, refresh };
 })();

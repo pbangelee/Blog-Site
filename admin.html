@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Writing Room | Along the Way</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/writing-room.css?v=site-preview">
-<link rel="stylesheet" href="css/writing-room-polish.css">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Writing Room | Along the Way</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/writing-room.css?v=site-pages">
+<link rel="stylesheet" href="css/writing-room-polish.css?v=site-pages">
 <link rel="icon" href="images/brand/favicon.svg" type="image/svg+xml"><link rel="icon" href="images/brand/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="images/brand/apple-touch-icon.png"><meta name="theme-color" content="#435e60">
 </head>
 <body class="guided-room"><header class="writer-header"><a class="brand" href="index.html"><img class="brand-logo" src="images/brand/logo-horizontal.svg" alt="Along the Way"></a><span class="workspace-label">Writing Room</span><button id="room-menu-toggle" class="v-btn" type="button" aria-expanded="false" aria-controls="room-nav" hidden>Menu</button><button id="logout" class="v-btn" hidden>Sign out</button></header>
 <main class="writer-main"><p id="status" role="status" aria-live="polite"></p>
 <div id="auth-loading" class="auth-loading" role="status"><span class="room-eyebrow">Along the Way</span><p>Opening your writing room…</p></div><section id="login-panel" class="login-panel" hidden><span class="workspace-kicker">Your private workspace</span><h1>Welcome back.</h1><p>Pick up a story, keep a memory, or write something new.</p><form id="login-form"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Sign in</button></form></section>
 <div id="workspace" hidden>
-<nav id="room-nav" class="writer-navigation" aria-label="Writing room sections"><button type="button" data-section="entries" aria-pressed="true">My stories</button><button type="button" data-section="organization" aria-pressed="false">Sections &amp; themes</button><button type="button" data-section="site-text" aria-pressed="false">Site text</button><button type="button" data-section="site-photos" aria-pressed="false">Site photos</button><button type="button" data-section="trash" aria-pressed="false">Trash</button><a href="index.html" target="_blank" rel="noopener">See the journal ↗</a></nav>
+<nav id="room-nav" class="writer-navigation" aria-label="Writing room sections"><button type="button" data-section="entries" aria-pressed="true">My stories</button><button type="button" data-section="organization" aria-pressed="false">Sections &amp; themes</button><button type="button" data-section="site" aria-pressed="false">Site pages</button><button type="button" data-section="trash" aria-pressed="false">Trash</button><a href="index.html" target="_blank" rel="noopener">See the journal ↗</a></nav>
 <div class="workspace-content"><div id="trash-feedback" class="undo-banner" role="status" hidden><span id="trash-feedback-text"></span><button id="undo-trash" class="v-btn" type="button">Undo</button><button id="dismiss-undo" class="text-button" type="button" aria-label="Dismiss notification">×</button></div><p id="organizer-status" role="status"></p><p id="story-setup" class="editor-tip" hidden>The optional author and theme fields need the story-tools database upgrade. Existing writing tools still work.</p>
 <section id="entries-panel" class="letters-home"><div class="section-heading"><div><span class="room-eyebrow">Your journal, in the making</span><h1>My stories</h1><p class="home-helper">Pick up where you left off, or start something new.</p></div><button id="new-entry" class="btn btn-big" type="button"><span aria-hidden="true">✎</span> Write a new story</button></div><div id="entry-tabs" class="entry-tabs" role="group" aria-label="Show stories that are"><button type="button" data-filter="draft" aria-pressed="true">Still writing <span id="draft-count"></span></button><button type="button" data-filter="published" aria-pressed="false">On the journal <span id="published-count"></span></button></div><div class="entry-filters"><label class="search-field">Find a story<input id="entry-search" type="search" placeholder="Type part of a title"></label><details class="filter-more"><summary><span aria-hidden="true">⌕</span> Filter stories <span id="filter-count" hidden></span><span class="filter-chevron" aria-hidden="true">⌄</span></summary><div class="filter-panel"><p>A little help finding a memory</p><label>Section<select id="list-journey"><option value="">All sections</option></select></label><label>Theme<select id="list-theme"><option value="">All themes</option></select></label><fieldset class="filter-dates"><legend>When did it happen?</legend><label>From<input id="list-from" type="date"></label><label>To<input id="list-to" type="date"></label></fieldset><button id="clear-filters" class="text-button" type="button">Clear filters</button></div></details></div><div id="entry-list"></div><nav id="entry-pagination" class="pagination" aria-label="Story pages" hidden></nav></section>
 <section id="editor-panel" class="writer-editor" hidden>
@@ -28,75 +28,97 @@
 </section>
 <section id="ideas-panel" hidden aria-hidden="true" style="display:none"><h1>Notebook</h1><p>Private pages for memories, half-written thoughts, and whatever comes next.</p><p id="notebook-setup" class="editor-tip">Run the notebook and organization upgrade to open your saved notes here.</p><div id="notebook-ready" hidden><div class="notebook-layout"><aside class="notebook-sidebar"><button type="button" class="v-btn" id="new-note">+ New page</button><nav id="notebook-pages" aria-label="Notebook pages"></nav></aside><div id="notebook-editor" hidden><label class="sr-only" for="note-title">Page title (optional)</label><input id="note-title" maxlength="160" placeholder="Untitled page"><label class="sr-only" for="note-body">Private notebook writing</label><textarea id="note-body" maxlength="100000" rows="14" placeholder="Just start writing…"></textarea><div class="notebook-actions"><span id="note-save-state" role="status">Saved privately</span><button id="note-retry" class="v-btn" type="button" hidden>Retry save</button><button id="note-to-draft" class="v-btn" type="button">Copy into a draft ↗</button><button id="delete-note" class="text-button danger" type="button">Delete page</button></div></div></div></div></section>
 <div id="site-editor-layout" hidden>
-<section id="site-text-panel" aria-labelledby="site-text-heading" hidden>
-  <h1 id="site-text-heading">Site text</h1>
-  <p>Edit the headings and introductions readers see on the journal.</p>
-  <button type="button" class="v-btn" data-toggle-site-preview aria-controls="site-content-preview" aria-expanded="false">Preview site</button>
-  <p id="site-text-status" role="status"></p>
-  <button id="retry-site-text" class="v-btn" type="button" hidden>Retry loading</button>
-  <form id="site-text-form" hidden>
-    <p class="field-help">Clear a field to restore its original wording. Saving publishes your changes.</p>
-    <div id="site-text-fields"></div>
-    <div class="writer-actions">
-      <button class="btn" type="submit">Save to the journal</button>
-      <a href="index.html" target="_blank" rel="noopener">View the journal ↗</a>
+<section id="site-panel" class="site-editor" aria-labelledby="site-heading">
+  <div class="site-head">
+    <div>
+      <span class="room-eyebrow">What readers see</span>
+      <h1 id="site-heading">Site pages</h1>
+      <p class="home-helper">Choose a page, then change its words and photos. The preview shows your changes before anyone else sees them.</p>
     </div>
-  </form>
-</section>
-<section id="site-photos-panel" aria-labelledby="site-photos-heading" hidden>
-  <h1 id="site-photos-heading">Site photos</h1>
-  <p>Update the homepage photo, About Us portrait, or family album. Saving publishes the photo.</p>
-  <button type="button" class="v-btn" data-toggle-site-preview aria-controls="site-content-preview" aria-expanded="false">Preview site</button>
-  <p id="site-photo-status" role="status"></p>
-  <button id="retry-site-photos" class="v-btn" type="button" hidden>Retry loading</button>
-  <div id="site-photo-tools" hidden>
-    <div class="site-photo-grid">
-    <form data-photo-slot="home">
-      <h2>Homepage opening photo</h2>
-      <img alt="">
-      <label>Replacement photo<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
-      <label>Photo description<input name="alt" maxlength="300" required></label>
-      <div class="writer-actions">
-        <button class="btn" type="submit">Save homepage photo</button>
-        <button class="v-btn" type="button" data-reset-photo hidden>Restore original</button>
+    <button type="button" class="v-btn site-preview-toggle" data-toggle-site-preview aria-controls="site-content-preview" aria-expanded="false"><span aria-hidden="true">◐</span> <span data-preview-label>Show preview</span></button>
+  </div>
+  <div class="site-page-tabs" role="tablist" aria-label="Choose a page to edit">
+    <button type="button" role="tab" id="site-tab-home" data-site-page-tab="Home" aria-controls="site-page-home" aria-selected="true">Home</button>
+    <button type="button" role="tab" id="site-tab-about" data-site-page-tab="About Us" aria-controls="site-page-about" aria-selected="false" tabindex="-1">About Us</button>
+    <button type="button" role="tab" id="site-tab-journey" data-site-page-tab="The Journey" aria-controls="site-page-journey" aria-selected="false" tabindex="-1">The Journey</button>
+    <button type="button" role="tab" id="site-tab-photos" data-site-page-tab="Photos" aria-controls="site-page-photos" aria-selected="false" tabindex="-1">Photos</button>
+    <button type="button" role="tab" id="site-tab-footer" data-site-page-tab="Footer" aria-controls="site-page-footer" aria-selected="false" tabindex="-1">Footer</button>
+  </div>
+  <div class="site-load-notes">
+    <p id="site-text-status" role="status"></p>
+    <button id="retry-site-text" class="v-btn" type="button" hidden>Try loading the words again</button>
+    <p id="site-photo-status" role="status"></p>
+    <button id="retry-site-photos" class="v-btn" type="button" hidden>Try loading the photos again</button>
+  </div>
+  <form id="site-text-form" hidden></form>
+  <div id="site-photo-tools">
+    <div class="site-page" id="site-page-home" data-site-page="Home" role="tabpanel" aria-labelledby="site-tab-home">
+      <div class="site-block" data-photo-area hidden>
+        <div class="site-block-head"><h2>Opening photo</h2><p>The big photograph at the top of the homepage.</p></div>
+        <form data-photo-slot="home" class="photo-card photo-card-wide">
+          <div class="photo-frame"><img alt=""><span class="photo-badge" data-photo-badge hidden>New photo · not saved yet</span><label class="photo-replace"><span aria-hidden="true">↻</span> Replace photo<input class="sr-only" name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label></div>
+          <div class="photo-card-body">
+            <label>Describe the photo<span class="field-hint">Read aloud to people using screen readers.</span><input name="alt" maxlength="300" required></label>
+            <div class="photo-actions"><button class="btn" type="submit" data-save-photo aria-disabled="true">Save photo</button><button class="text-button" type="button" data-cancel-photo hidden>Cancel</button><button class="text-button" type="button" data-reset-photo hidden>Use the original photo</button></div>
+            <p data-photo-result role="status"></p>
+          </div>
+        </form>
       </div>
-    </form>
-    <form data-photo-slot="about">
-      <h2>About Us portrait</h2>
-      <img alt="">
-      <label>Replacement photo<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
-      <label>Photo description<input name="alt" maxlength="300" required></label>
-      <div class="writer-actions">
-        <button class="btn" type="submit">Save About Us photo</button>
-        <button class="v-btn" type="button" data-reset-photo hidden>Restore original</button>
-      </div>
-    </form>
+      <div class="site-block" data-text-area="Home"><div class="site-block-head"><h2>Words</h2></div></div>
     </div>
-    <section class="site-family-editor" aria-labelledby="site-family-heading">
-      <h2 id="site-family-heading">Family album</h2>
-      <div id="site-family-photo-groups"></div>
-    </section>
+    <div class="site-page" id="site-page-about" data-site-page="About Us" role="tabpanel" aria-labelledby="site-tab-about" hidden>
+      <div class="site-block" data-photo-area hidden>
+        <div class="site-block-head"><h2>Portrait</h2><p>The photo beside your welcome letter.</p></div>
+        <form data-photo-slot="about" class="photo-card photo-card-wide">
+          <div class="photo-frame"><img alt=""><span class="photo-badge" data-photo-badge hidden>New photo · not saved yet</span><label class="photo-replace"><span aria-hidden="true">↻</span> Replace photo<input class="sr-only" name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label></div>
+          <div class="photo-card-body">
+            <label>Describe the photo<span class="field-hint">Read aloud to people using screen readers.</span><input name="alt" maxlength="300" required></label>
+            <div class="photo-actions"><button class="btn" type="submit" data-save-photo aria-disabled="true">Save photo</button><button class="text-button" type="button" data-cancel-photo hidden>Cancel</button><button class="text-button" type="button" data-reset-photo hidden>Use the original photo</button></div>
+            <p data-photo-result role="status"></p>
+          </div>
+        </form>
+      </div>
+      <div class="site-block" data-text-area="About Us"><div class="site-block-head"><h2>Words</h2></div></div>
+      <div class="site-block site-family-editor" data-photo-area hidden>
+        <div class="site-block-head"><h2 id="site-family-heading">Family album</h2><p>Open a group to replace any of its photographs.</p></div>
+        <div id="site-family-photo-groups"></div>
+      </div>
+    </div>
+    <div class="site-page" id="site-page-journey" data-site-page="The Journey" role="tabpanel" aria-labelledby="site-tab-journey" hidden>
+      <div class="site-block" data-text-area="The Journey"><div class="site-block-head"><h2>Words</h2><p>Cover photos on this page come from your stories.</p></div></div>
+    </div>
+    <div class="site-page" id="site-page-photos" data-site-page="Photos" role="tabpanel" aria-labelledby="site-tab-photos" hidden>
+      <div class="site-block" data-text-area="Photos"><div class="site-block-head"><h2>Words</h2><p>Photos on this page come from your published stories automatically.</p></div></div>
+    </div>
+    <div class="site-page" id="site-page-footer" data-site-page="Footer" role="tabpanel" aria-labelledby="site-tab-footer" hidden>
+      <div class="site-block" data-text-area="Footer"><div class="site-block-head"><h2>Words</h2><p>Shown at the bottom of every page.</p></div></div>
+    </div>
+  </div>
+  <div id="site-save-bar" class="site-save-bar" hidden>
+    <p id="site-save-summary" role="status" aria-live="polite">All words are saved.</p>
+    <div class="site-save-actions">
+      <button id="site-text-discard" class="text-button" type="button" hidden>Discard</button>
+      <button id="site-text-save" class="btn" type="submit" form="site-text-form" aria-disabled="true">Save to journal</button>
+    </div>
   </div>
   <template id="site-family-photo-form">
-    <form>
-      <h3></h3>
-      <img alt="" loading="lazy">
-      <label>Replacement photo<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
-      <label>Photo description<input name="alt" maxlength="300" required></label>
-      <div class="writer-actions">
-        <button class="btn" type="submit">Save photo</button>
-        <button class="v-btn" type="button" data-reset-photo hidden>Restore original</button>
+    <form class="photo-card">
+      <div class="photo-frame"><img alt="" loading="lazy"><span class="photo-badge" data-photo-badge hidden>Not saved yet</span><label class="photo-replace"><span aria-hidden="true">↻</span> Replace<input class="sr-only" name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label></div>
+      <div class="photo-card-body">
+        <h3></h3>
+        <label>Describe the photo<input name="alt" maxlength="300" required></label>
+        <div class="photo-actions"><button class="btn" type="submit" data-save-photo aria-disabled="true">Save photo</button><button class="text-button" type="button" data-cancel-photo hidden>Cancel</button><button class="text-button" type="button" data-reset-photo hidden>Use original</button></div>
+        <p data-photo-result role="status"></p>
       </div>
-      <p data-photo-result role="status"></p>
     </form>
   </template>
 </section>
 <aside id="site-content-preview" aria-labelledby="site-preview-heading" hidden>
   <div class="site-preview-heading">
     <h2 id="site-preview-heading">Private preview</h2>
-    <button type="button" class="text-button" data-close-site-preview>Back to editing</button>
+    <button type="button" class="text-button" data-close-site-preview>Hide preview</button>
   </div>
-  <p>See your changes here before publishing.</p>
+  <p class="site-preview-note">Only you can see this. It updates as you type.</p>
   <div class="site-preview-controls">
     <label for="site-preview-page">Page</label>
     <select id="site-preview-page"><option>Home</option><option>About Us</option><option>The Journey</option><option>Photos</option></select>
@@ -111,7 +133,7 @@
 </aside>
 </div>
 <section id="organization-panel" hidden><div class="organization-intro"><span class="room-eyebrow">A place for every memory</span><h1>Sections &amp; themes</h1><p>The seasons of your journey, and the little threads that connect your stories.</p></div><p id="organization-setup" class="editor-tip">Run backend/upgrade-notebook-and-organization.sql once to enable these controls. Existing entries and notes are preserved.</p><div id="organization-tools" hidden><div class="section-heading"><h2>Journey sections</h2><button type="button" class="v-btn" id="new-section">+ Add section</button></div><p class="field-help">Give each season of your journey a home. Reorder sections with the arrows.</p><div id="journey-settings-list"></div><div class="section-heading theme-manager-heading"><h2>Themes</h2><button type="button" class="v-btn" id="new-theme">+ Add theme</button></div><p class="field-help">Little threads that connect your stories. Counts include drafts and published entries.</p><div id="theme-settings-list"></div></div></section>
-<section id="trash-panel" hidden><h1>Trash</h1><p>Stories you removed wait here. Bring one back as a draft, or delete it for good. Nothing here shows on the journal.</p><div id="trash-list"></div></section>
+<section id="trash-panel" hidden><div class="organization-intro"><span class="room-eyebrow">Only you can see this</span><h1>Trash</h1><p>Stories you removed wait here. Bring one back as a draft, or delete it for good. Nothing in Trash shows on the journal.</p></div><div id="trash-list"></div></section>
 </div></div></main><dialog id="section-dialog" aria-labelledby="section-dialog-heading"><form id="section-form"><h2 id="section-dialog-heading">Journey section</h2><p class="organizer-dialog-error" role="alert"></p><label>What would you like to call it?<input id="section-name" maxlength="120" required></label><label>A short introduction (optional)<textarea id="section-description" maxlength="1000" rows="3"></textarea></label><fieldset class="placement-picker"><legend>Which entries belong here?</legend><label><input id="section-manual" type="radio" name="placement" checked><span><strong>Choose entries yourself</strong><small>Select this journey section in an entry’s Details &amp; cover step.</small></span></label><label><input id="section-auto" type="radio" name="placement"><span><strong>Use a date range</strong><small>Stories with experience dates in this range appear here automatically.</small></span></label></fieldset><div id="section-date-fields" hidden><label>First day<input id="section-start" type="date"></label><label>Last day<input id="section-end" type="date"></label></div><label>When should readers see this section?<select id="section-visibility"><option value="auto">When the date range begins</option><option value="shown">Show on the journal</option><option value="hidden">Keep hidden for now</option></select><span class="field-help">Hidden sections stay out of the journey navigation. Their published entries are still available under All entries.</span></label><input id="section-order" type="hidden"><div class="writer-actions"><button class="btn" type="submit">Save section</button><button class="v-btn" id="section-cancel" type="button">Cancel</button><button class="text-button danger" id="section-delete" type="button" hidden>Delete section</button></div></form></dialog>
 <dialog id="theme-dialog" aria-labelledby="theme-dialog-heading"><form id="theme-form"><h2 id="theme-dialog-heading">Theme</h2><p class="organizer-dialog-error" role="alert"></p><p class="field-help">A short tag readers can select to explore related stories.</p><label>What is this theme called?<input id="theme-name" placeholder="For example, Things we learned" maxlength="80" required></label><div id="theme-color-fields"><fieldset class="color-picker"><legend>Choose a tag color</legend><div id="theme-color-swatches"></div><label>Custom color<input id="theme-color" type="color" value="#e6eedf"></label><span id="theme-tag-preview" class="theme-color-tag">Your theme</span></fieldset></div><p id="theme-color-setup" class="field-help" hidden>Run backend/upgrade-theme-colors.sql once to save custom theme colors.</p><input id="theme-order" type="hidden"><div class="writer-actions"><button class="btn" type="submit">Save theme</button><button class="v-btn" id="theme-cancel" type="button">Cancel</button><button class="text-button danger" id="theme-delete" type="button" hidden>Delete theme</button></div></form></dialog>
-<dialog id="cover-crop-dialog" aria-labelledby="crop-heading"><div class="crop-heading"><div><span class="room-eyebrow">A little reframing</span><h2 id="crop-heading">Frame your cover</h2></div><button id="crop-close" class="text-button" type="button" aria-label="Close crop editor">×</button></div><p id="crop-instructions" class="field-help">Drag the frame to your favorite part. Pull a corner to resize it.</p><div class="crop-stage"><canvas id="crop-canvas" width="900" height="600" tabindex="0" aria-label="Move crop frame with arrow keys; use plus or minus to resize" aria-describedby="crop-instructions"></canvas></div><div class="crop-toolbar"><label>Frame size<input type="range" id="crop-size" min="20" max="100" value="100"></label><button id="crop-reset" class="v-btn" type="button">↺ Reset</button></div><p class="field-help crop-note">Only the bright area becomes your cover. Your original photo is kept.</p><p id="crop-error" role="alert"></p><div class="writer-actions"><button id="crop-save" class="btn" type="button">Use this crop</button><button id="crop-cancel" class="v-btn" type="button">Cancel</button></div></dialog><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="js/config.js?v=photo-opening"></script><script src="js/site-copy.js"></script><script src="js/data.js"></script><script src="js/backend.js"></script><script src="js/editor-model.js"></script><script src="js/journey.js"></script><script src="js/organizer.js"></script><script src="js/reader.js"></script><script src="js/site-text-editor.js?v=site-preview"></script><script src="js/family-photos.js"></script><script src="js/site-photos.js?v=family-photos"></script><script src="js/site-photo-editor.js?v=site-preview"></script><script src="js/site-preview.js"></script><script src="js/admin.js?v=site-preview"></script></body></html>
+<dialog id="cover-crop-dialog" aria-labelledby="crop-heading"><div class="crop-heading"><div><span class="room-eyebrow">A little reframing</span><h2 id="crop-heading">Frame your cover</h2></div><button id="crop-close" class="text-button" type="button" aria-label="Close crop editor">×</button></div><p id="crop-instructions" class="field-help">Drag the frame to your favorite part. Pull a corner to resize it.</p><div class="crop-stage"><canvas id="crop-canvas" width="900" height="600" tabindex="0" aria-label="Move crop frame with arrow keys; use plus or minus to resize" aria-describedby="crop-instructions"></canvas></div><div class="crop-toolbar"><label>Frame size<input type="range" id="crop-size" min="20" max="100" value="100"></label><button id="crop-reset" class="v-btn" type="button">↺ Reset</button></div><p class="field-help crop-note">Only the bright area becomes your cover. Your original photo is kept.</p><p id="crop-error" role="alert"></p><div class="writer-actions"><button id="crop-save" class="btn" type="button">Use this crop</button><button id="crop-cancel" class="v-btn" type="button">Cancel</button></div></dialog><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="js/config.js?v=photo-opening"></script><script src="js/site-copy.js"></script><script src="js/data.js"></script><script src="js/backend.js"></script><script src="js/editor-model.js"></script><script src="js/journey.js"></script><script src="js/organizer.js"></script><script src="js/reader.js"></script><script src="js/site-text-editor.js?v=site-pages"></script><script src="js/family-photos.js"></script><script src="js/site-photos.js?v=family-photos"></script><script src="js/site-photo-editor.js?v=site-pages"></script><script src="js/site-preview.js?v=site-pages"></script><script src="js/admin.js?v=site-pages"></script></body></html>
