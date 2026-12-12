@@ -41,7 +41,6 @@ window.JournalFamilyAlbum=(()=>{
           <h2 id="about-people-heading" data-site-copy="about_family_heading">Our family</h2>
         </div>
         <ul class="arches">${arches}</ul>${unavailable?'<p>Family photos are temporarily unavailable.</p>':''}
-        <p class="arches-wish" aria-hidden="true">wish you were here!</p>
       </section>
       <section class="container about-signoff">
         <div class="signoff-envelope" aria-hidden="true"><span class="env-seal">♥</span></div>

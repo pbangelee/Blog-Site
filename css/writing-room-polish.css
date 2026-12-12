@@ -326,7 +326,7 @@ body.guided-room{--paper:#f8f5f0;--card:#fffdfa;--ink:#493a32;--ink-soft:#796b61
 .room-card-organize .room-card-icon{background:#dde5ec}
 .room-card-title{font:500 1.15rem/1.25 'Bodoni Moda',var(--serif,Georgia),serif}
 .room-card-help{font-size:.88rem;line-height:1.45;color:#7a6356}
-.room-home-more{margin:20px 0 0;font-size:.92rem;color:#7a6356}
+.room-home .room-home-more{margin:clamp(34px,5vw,48px) 0 0;font-size:.92rem;color:#7a6356}
 .room-home-more .text-button{font-size:inherit;text-decoration:underline;padding:0;min-height:0}
 @media (max-width:640px){.room-home-cards{grid-template-columns:1fr}.room-card{min-height:0}}
 @media (prefers-reduced-motion:reduce){.room-card{transition:none}.room-card:hover{translate:none}}
