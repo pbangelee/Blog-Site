@@ -335,3 +335,10 @@ body.guided-room{--paper:#f8f5f0;--card:#fffdfa;--ink:#493a32;--ink-soft:#796b61
 .preview-tapped{animation:preview-tapped 1.8s ease-out}
 @keyframes preview-tapped{0%,30%{box-shadow:0 0 0 3px rgba(166,79,55,.55);background-color:#fff6ef}100%{box-shadow:0 0 0 3px rgba(166,79,55,0)}}
 @media (prefers-reduced-motion:reduce){.preview-tapped{animation:none;box-shadow:0 0 0 3px rgba(166,79,55,.45)}}
+
+/* Phones and iPads: roomy taps, and boxes big enough that tapping one doesn't zoom the page */
+@media (hover:none),(max-width:1024px){
+  :is(#login-panel,#entries-panel,#editor-panel,#organization-panel,#trash-panel,#home-panel,dialog) :is(input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color]),select,textarea){font-size:16px}
+  .more-menu>summary,.block-menu>summary{min-height:44px;min-width:44px;justify-content:center}
+  .room-home-more .text-button{min-height:44px;padding:0 4px}
+}
