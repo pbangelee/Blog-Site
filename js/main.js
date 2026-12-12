@@ -143,6 +143,65 @@ if (sitePreview) {
     const link = event.target.closest('a[href]');
     if (link && !link.getAttribute('href').startsWith('#')) event.preventDefault();
   });
+  initTapToEdit();
+}
+
+// In the Writing Room preview, words and photos can be tapped to jump to their box.
+function initTapToEdit() {
+  const editor = () => { try { return window.parent.JournalSitePreviewEdit; } catch (_) { return undefined; } };
+  const style = document.createElement('style');
+  style.textContent = `.site-preview-hover{outline:2px dashed #a64f37!important;outline-offset:4px;border-radius:4px;cursor:pointer}
+#site-preview-tap{position:fixed;z-index:2147483000;padding:5px 11px;border-radius:999px;background:#a64f37;color:#fff;font:500 12px/1.2 Inter,system-ui,sans-serif;pointer-events:none;box-shadow:0 4px 12px rgba(60,40,30,.25);white-space:nowrap}
+#site-preview-tap[hidden]{display:none}`;
+  document.head.append(style);
+  const badge = document.createElement('span');
+  badge.id = 'site-preview-tap';
+  badge.hidden = true;
+  badge.setAttribute('aria-hidden', 'true');
+  badge.textContent = '✎ Tap to edit';
+  document.body.append(badge);
+  let hovered;
+
+  function targetOf(node) {
+    const el = node?.closest?.('[data-site-copy], img[data-site-photo]');
+    if (!el) return null;
+    const target = el.matches('img')
+      ? { type: 'photo', key: el.dataset.sitePhoto }
+      : { type: 'text', key: el.dataset.siteCopy };
+    return editor()?.can(target) ? { ...target, el } : null;
+  }
+  function clear() {
+    hovered?.classList.remove('site-preview-hover');
+    hovered = null;
+    badge.hidden = true;
+  }
+  function place(el) {
+    const box = el.getBoundingClientRect();
+    badge.hidden = false;
+    const top = box.top > 34 ? box.top - 30 : box.top + 6;
+    badge.style.top = `${Math.max(4, top)}px`;
+    badge.style.left = `${Math.max(4, Math.min(innerWidth - badge.offsetWidth - 4, box.right - badge.offsetWidth))}px`;
+  }
+
+  document.addEventListener('mouseover', event => {
+    const target = targetOf(event.target);
+    if (target?.el === hovered) return;
+    clear();
+    if (!target) return;
+    hovered = target.el;
+    hovered.classList.add('site-preview-hover');
+    place(hovered);
+  });
+  document.addEventListener('mouseleave', clear);
+  window.addEventListener('scroll', () => { if (hovered) place(hovered); }, { passive: true });
+  document.addEventListener('click', event => {
+    const target = targetOf(event.target);
+    if (!target) return;
+    event.preventDefault();
+    event.stopPropagation();
+    clear();
+    editor()?.edit({ type: target.type, key: target.key });
+  }, true);
 }
 let visiblePeriods=Journey.visiblePeriods();
 let fetching=false;
@@ -248,7 +307,9 @@ function renderHomeFeatures() {
   if (!tags || !shelf || tags.dataset.rendered) return;
 
   const usedThemes = Journey.themes.filter(id => newestFirst.some(entry => (entry.themes || []).includes(id)));
-  tags.innerHTML = usedThemes.length?`<section class="journal-theme-explorer" aria-labelledby="home-themes-title"><div class="container"><div class="journal-theme-intro"><p class="eyebrow">What we’re learning</p><h2 id="home-themes-title" data-site-copy="home_tags_heading">What we’re learning along the way</h2><p data-site-copy="home_tags_intro">Explore by themes.</p></div><div class="journal-theme-links">${usedThemes.map(t=>{const count=newestFirst.filter(e=>(e.themes||[]).includes(t)).length;return `<a href="entries.html?theme=${encodeURIComponent(t)}" style="--theme-color:${Journey.themeColor(t)}">${themeDrawing(t)}<span class="journal-theme-name">${attr(Journey.themeName(t))}</span><span class="journal-theme-count"><span class="theme-count-number" data-count="${count}" aria-hidden="true">${count}</span><span class="sr-only">${count}</span> <span class="theme-count-label">${count===1?'story':'stories'}</span></span></a>`;}).join('')}</div></div></section>`:'';
+  // Themes stand in a row like ribbon bookmarks; each opens the stories with that theme.
+  const markShift = [0, 14, -6, 8, -2, 12];
+  tags.innerHTML = usedThemes.length?`<section class="theme-shelf" aria-labelledby="home-themes-title"><div class="container"><h2 id="home-themes-title" data-site-copy="home_tags_heading">What we’re learning along the way</h2><p class="theme-shelf-sub" data-site-copy="home_tags_intro">Explore by themes.</p><ul class="bookmarks">${usedThemes.map((t,i)=>{const count=newestFirst.filter(e=>(e.themes||[]).includes(t)).length;return `<li><a class="bookmark" href="entries.html?theme=${encodeURIComponent(t)}" style="--theme-color:${Journey.themeColor(t)};--shift:${markShift[i%markShift.length]}px"><span class="bookmark-name">${attr(Journey.themeName(t))}</span><span class="bookmark-count" aria-hidden="true">${count}</span><span class="sr-only">${count} ${count===1?'story':'stories'}</span></a></li>`;}).join('')}</ul></div></section>`:'';
   tags.dataset.rendered = 'true';
 
   const real = allPhotos().slice(-12).reverse();

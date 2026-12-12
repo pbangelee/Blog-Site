@@ -21,8 +21,7 @@ window.JournalFamilyAlbum=(()=>{
     return `<div class="about-page">
       <header class="container about-welcome">
         <article class="postcard">
-          ${hero?`<figure class="postcard-front"><img data-site-photo="about" src="${esc(hero.src)}" width="${hero.width}" height="${hero.height}" alt="${esc(hero.alt)}" fetchpriority="high" decoding="async">
-            <figcaption class="postcard-greeting"><span class="postcard-greet">Greetings from</span><span class="postcard-place" data-site-copy="about_postcard_place">San Diego</span></figcaption></figure>`:''}
+          ${hero?`<figure class="postcard-front"><img data-site-photo="about" src="${esc(hero.src)}" width="${hero.width}" height="${hero.height}" alt="${esc(hero.alt)}" fetchpriority="high" decoding="async"></figure>`:''}
           <div class="postcard-back">
             <div class="postcard-corner" aria-hidden="true">
               <span class="postcard-stamp"><svg viewBox="0 0 40 40"><circle cx="20" cy="17" r="7"/><path d="M20 4v4M20 26v4M7 17h4M29 17h4M10.8 7.8l2.8 2.8M26.4 23.4l2.8 2.8M10.8 26.2l2.8-2.8M26.4 10.6l2.8-2.8"/><path class="sea" d="M4 35q4-3 8 0t8 0 8 0 8 0"/></svg><small>Along the Way</small></span>
@@ -53,7 +52,16 @@ window.JournalFamilyAlbum=(()=>{
         </div>
       </section>
     </div>
-    <dialog id="family-viewer" class="family-viewer" aria-labelledby="family-viewer-heading"><div class="family-viewer-toolbar"><h2 id="family-viewer-heading">Family photograph</h2><button type="button" id="family-viewer-close" class="v-btn">Close ×</button></div><p id="family-viewer-count" role="status" aria-live="polite"></p><figure><img id="family-viewer-image" alt=""><figcaption id="family-viewer-caption"></figcaption></figure><p id="family-photo-error" role="alert" hidden>This photograph could not load. <button type="button" id="family-photo-retry" class="v-btn">Try again</button></p><div class="family-viewer-controls"><button type="button" id="family-viewer-prev" class="v-btn">← Previous</button><button type="button" id="family-viewer-next" class="v-btn">Next →</button></div></dialog>`;
+    <dialog id="family-viewer" class="family-viewer print-viewer" aria-labelledby="family-viewer-heading">
+      <div class="family-viewer-toolbar"><div class="pv-title"><h2 id="family-viewer-heading">Family photograph</h2><p id="family-viewer-count" role="status" aria-live="polite"></p></div><button type="button" id="family-viewer-close" class="pv-round pv-close" aria-label="Close">✕</button></div>
+      <div class="pv-stage">
+        <button type="button" id="family-viewer-prev" class="pv-round" aria-label="Previous photo">←</button>
+        <figure class="pv-print"><img id="family-viewer-image" alt=""><figcaption id="family-viewer-caption"></figcaption></figure>
+        <button type="button" id="family-viewer-next" class="pv-round" aria-label="Next photo">→</button>
+      </div>
+      <p id="family-photo-error" role="alert" hidden>This photograph could not load. <button type="button" id="family-photo-retry" class="v-btn">Try again</button></p>
+      <div class="pv-thumbs" id="family-viewer-thumbs"></div>
+    </dialog>`;
   }
 
   function bind(publicPhotos, groups){
@@ -69,7 +77,23 @@ window.JournalFamilyAlbum=(()=>{
       caption.textContent=p.caption||'';
       caption.hidden=!p.caption;
       $('#family-viewer-heading').textContent=groups.find(g=>g.id===viewerGroup)?.title||'Family photograph';
-      $('#family-viewer-count').textContent=`Photo ${position+1} of ${active.length}`;
+      $('#family-viewer-count').textContent=`${position+1} of ${active.length}`;
+      drawThumbs(position);
+    }
+    // Little prints under the big one: tap any to jump straight to it.
+    let thumbsFor=null;
+    function drawThumbs(position){
+      const strip=$('#family-viewer-thumbs');if(!strip)return;
+      strip.hidden=active.length<2;
+      if(thumbsFor!==active){
+        thumbsFor=active;
+        strip.innerHTML=active.map((p,i)=>`<button type="button" class="pv-thumb" data-thumb="${i}" aria-label="Show photo ${i+1} of ${active.length}"><img data-site-photo="${esc(p.id)}" ${p.thumb||p.src?`src="${esc(p.thumb||p.src)}"`:''} alt="" loading="lazy" decoding="async"></button>`).join('');
+        strip.querySelectorAll('img').forEach(img=>publicPhotos?.show(img,img.dataset.sitePhoto));
+      }
+      strip.querySelectorAll('.pv-thumb').forEach((b,i)=>{
+        if(i===position){b.setAttribute('aria-current','true');b.scrollIntoView?.({block:'nearest',inline:'nearest'});}
+        else b.removeAttribute('aria-current');
+      });
     }
     function openGroup(id,trigger){
       const g=groups.find(x=>x.id===id);if(!g||!g.photos.length)return;
@@ -77,6 +101,7 @@ window.JournalFamilyAlbum=(()=>{
     }
     document.querySelectorAll('[data-open-group]').forEach(b=>b.addEventListener('click',()=>openGroup(b.dataset.openGroup,b)));
     $('#family-viewer-close').onclick=()=>dialog.close();
+    $('#family-viewer-thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-thumb]');if(b)show(Number(b.dataset.thumb));});
     $('#family-viewer-prev').onclick=()=>show(active.indexOf(current)-1);
     $('#family-viewer-next').onclick=()=>show(active.indexOf(current)+1);
     dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});

@@ -112,10 +112,30 @@
     return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('This photo could not be prepared.')),'image/jpeg',quality));
   }
   async function upload(file,prefix){const blob=await compress(file),path=`${prefix}/${crypto.randomUUID()}.jpg`;const {error}=await db.storage.from('journal-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;return path;}
+  // Start here: the few things she does most, one tap each.
+  function drawHome(){
+    const hour=new Date().getHours();
+    $('#room-greeting').textContent=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+    const draft=rows.filter(r=>r.status==='draft').sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)))[0];
+    $('#room-card-draft').hidden=!draft;
+    if(!draft)return;
+    $('#room-card-draft').dataset.id=draft.id;
+    $('#room-draft-title').textContent=draft.title||'Untitled story';
+    const when=new Date(draft.updated_at),today=new Date(),days=Math.round((new Date(today.toDateString())-new Date(when.toDateString()))/864e5);
+    $('#room-draft-when').textContent=`Draft · saved ${days<=0?'today':days===1?'yesterday':when.toLocaleDateString(undefined,{month:'long',day:'numeric'})}`;
+  }
+  $('#home-panel').onclick=e=>{
+    const b=e.target.closest('[data-room-go]');if(!b||busy)return;
+    const go=b.dataset.roomGo;
+    if(go==='write'){$('#new-entry').click();return;}
+    if(go==='draft'){const row=rows.find(r=>r.id===b.dataset.id);if(!row)return;guard(async()=>{await open(row);switchSection('editor');message('');});return;}
+    document.querySelector(`.writer-navigation [data-section="${go}"]`)?.click();
+  };
   function switchSection(section){
     view=section;if(section==='organization')O.refreshCounts();
     document.querySelectorAll('[data-section]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.section===section||(section==='editor'&&b.dataset.section==='entries'))));
-    ['entries','editor','organization','trash','ideas','site'].forEach(s=>$('#'+s+'-panel').hidden=s!==section);
+    ['home','entries','editor','organization','trash','ideas','site'].forEach(s=>$('#'+s+'-panel').hidden=s!==section);
+    if(section==='home')drawHome();
     const inSiteEditor = section==='site';
     $('#site-editor-layout').hidden = !inSiteEditor;
     if (!inSiteEditor) window.JournalSitePreview.close();
@@ -129,8 +149,11 @@
     if(step===2&&editorStep!==2)writeScroll=window.scrollY||0;editorStep=step;$('#editor-panel').classList.toggle('review-mode',step===2);
     ['write-step','details-step','review-step'].forEach((id,index)=>$('#'+id).hidden=index!==step);
     ['step-write','step-details','step-review'].forEach((id,index)=>$('#'+id).setAttribute('aria-current',index===step?'step':'false'));
-    $('#guided-back').hidden=step===0;$('#guided-next').hidden=step!==0;$('#publish').hidden=step===0;$('#save-draft').hidden=step!==0;
-    if(step===1){drawPhotoLibrary($('#cover-photo').value);$('#details-heading').textContent=current?.status==='published'?'Ready to update the journal?':'Ready to share?';}
+    // One way forward and one way back, each named for the step it leads to.
+    $('#guided-back').hidden=step===0;$('#guided-back').textContent=['','← Back to Write','← Back to Photo & date'][step];
+    $('#guided-next').hidden=step===2;$('#guided-next').textContent=step===0?'Next: Photo & date →':'Next: Look & share →';
+    $('#publish').hidden=step!==2;$('#save-draft').hidden=step!==0;
+    if(step===1){drawPhotoLibrary($('#cover-photo').value);$('#details-heading').textContent='Add a photo and a date.';}
     if(step===0)document.querySelectorAll('#blocks textarea').forEach(grow);
     if(step===2)renderReview();
     if(focus){const heading=$(['#write-heading','#details-heading','#review-heading'][step]);heading.setAttribute('tabindex','-1');heading.focus();heading.scrollIntoView?.({block:'nearest',behavior:'auto'});}
@@ -183,7 +206,7 @@
   async function authorize(){
     const {data:{user},error}=await db.auth.getUser();if(error||!user){lock();return;}
     const check=await db.from('journal_author').select('user_id').eq('user_id',user.id).maybeSingle();if(check.error)throw check.error;if(!check.data){await db.auth.signOut();throw new Error('This account is not the journal author.');}
-    await load();await loadStoryTools();$('#auth-loading').hidden=true;$('#login-panel').hidden=true;$('#workspace').hidden=false;$('#logout').hidden=false;$('#room-menu-toggle').hidden=false;await open();switchSection('entries');message('');
+    await load();await loadStoryTools();$('#auth-loading').hidden=true;$('#login-panel').hidden=true;$('#workspace').hidden=false;$('#logout').hidden=false;$('#room-menu-toggle').hidden=false;await open();switchSection('home');message('');
   }
   $('#login-form').onsubmit=async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{db=B.connect();const {error}=await db.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error)throw error;$('#password').value='';await authorize();}catch(err){message(err.message,true);}finally{btn.disabled=false;}};
   $('#room-menu-toggle').onclick=()=>{const nav=$('#room-nav'),open=!nav.classList.contains('open');nav.classList.toggle('open',open);$('#room-menu-toggle').setAttribute('aria-expanded',String(open));};
