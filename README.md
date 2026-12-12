@@ -54,7 +54,7 @@ The newest upgrade must run last so publishing includes the current metadata. Ne
 
 ## Writing and photographs
 
-Use `writingroom.html` to sign in. Drafts and notebook pages are private. Publish or Update live entry explicitly to share an entry. Photos used in published entries appear in the public gallery automatically.
+Use `/writingroom/` to sign in. Drafts and notebook pages are private. Publish or Update live entry explicitly to share an entry. Photos used in published entries appear in the public gallery automatically.
 
 Entry dates choose a mission year automatically, or the author can choose a journey section manually. Themes can be created, renamed, reordered, and deleted in Organize your journal.
 
@@ -73,7 +73,7 @@ Open this folder in VS Code and use Live Server on `index.html`. The public site
 - `js/organizer.js`: notebook autosave and organization controls
 - `css/styles.css`, `css/admin.css`: appearance and responsive layouts
 - `backend/`: SQL setup and upgrades
-- `demo-content.html`, `DEMO.md`: optional fictional demo content tools
+- `/demo-content/`, `DEMO.md`: optional fictional demo content tools
 
 Older design notes remain in the folder as references. `WRITING-ROOM-REVISION.md` describes the current version.
 

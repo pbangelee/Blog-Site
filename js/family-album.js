@@ -31,7 +31,7 @@ window.JournalFamilyAlbum=(()=>{
             <h1 data-site-copy="about_title">About Us</h1>
             <p class="about-lede" data-site-copy="about_intro">${esc(config.aboutHeading)}</p>
             <div class="about-letter"><div class="postcard-lines" data-site-copy="about_body">${(config.aboutParagraphs||[]).map(t=>`<p>${esc(t)}</p>`).join('')}</div><p class="about-sign" data-site-copy="about_sign">with love, the two of us</p></div>
-            <a class="family-album-link" href="#our-family">Meet our family <span aria-hidden="true">↓</span></a>
+            <a class="family-album-link" href="${esc(new URL('#our-family', location.href).href)}">Meet our family <span aria-hidden="true">↓</span></a>
           </div>
         </article>
       </header>
@@ -47,7 +47,7 @@ window.JournalFamilyAlbum=(()=>{
         <div class="signoff-copy">
           <span class="about-hand">Along the way, together.</span>
           <p data-site-copy="about_closing">${esc(config.familyClosing)}</p>
-          <a class="btn" href="chapters.html">Continue to the journey <span aria-hidden="true">↗</span></a>
+          <a class="btn" href="chapters/">Continue to the journey <span aria-hidden="true">↗</span></a>
         </div>
       </section>
     </div>
@@ -111,7 +111,7 @@ window.JournalFamilyAlbum=(()=>{
     image.addEventListener('touchstart',e=>{touch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;},{passive:true});
     image.addEventListener('touchend',e=>{if(!touch||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)show(active.indexOf(current)+(dx<0?1:-1));touch=null;},{passive:true});
     image.addEventListener('touchcancel',()=>touch=null,{passive:true});
-    // Links from the homepage stack (about.html?group=...) open that group straight away
+    // Links from the homepage stack (about/?group=...) open that group straight away
     try{const g=new URLSearchParams(location.search).get('group');if(g)openGroup(g,document.querySelector(`[data-open-group="${CSS.escape(g)}"]`));}catch(e){}
     return slot => {
       if (!slot) {

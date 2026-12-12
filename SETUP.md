@@ -34,7 +34,7 @@ These two configuration values are intended for the browser; the database polici
 
 ## 4. Open the writing room
 
-Use Live Server to open `writingroom.html` and sign in with her account. Choose a chapter, add the date, title, short introduction, letter, and photos. Separate paragraphs with a blank line. The first photo becomes the cover, and the Make cover button can change it. Photo descriptions are used as accessible alternative text; captions appear in the journal.
+Use Live Server to open `/writingroom/` and sign in with her account. Choose a chapter, add the date, title, short introduction, letter, and photos. Separate paragraphs with a blank line. The first photo becomes the cover, and the Make cover button can change it. Photo descriptions are used as accessible alternative text; captions appear in the journal.
 
 Save draft keeps the letter private. Publish letter adds it to the homepage, its chapter, its reading page, and gallery. Update published letter changes it. Move to drafts unpublishes it. No website-code edits are needed to add the next entry.
 

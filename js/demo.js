@@ -9,7 +9,7 @@
   async function check(){
     authorized=false;controls();
     try{
-      if(location.protocol==='file:'){status('Open demo-content.html with Live Server, not by double-clicking it. Its address should start with http://127.0.0.1 or http://localhost.');return;}
+      if(location.protocol==='file:'){status('Open /demo-content/ with Live Server, not by double-clicking it. Its address should start with http://127.0.0.1 or http://localhost.');return;}
       db=B.connect();const auth=await db.auth.getUser();
       if(auth.error||!auth.data.user){status('Sign in through the Writing Room first, then return here and choose Check sign-in again.');return;}
       const author=error(await db.from('journal_author').select('user_id').eq('user_id',auth.data.user.id).maybeSingle());
@@ -25,7 +25,7 @@
     const filename=`demo-${index+1}.jpg`,path=`${entry.id}/${filename}`,bucket=db.storage.from('journal-photos');
     const files=await step('Checking Supabase photo storage',async()=>error(await bucket.list(entry.id,{search:filename})));
     if(!files.some(f=>f.name===filename)){
-      const blob=await step('Loading local sample image '+entry.assets[index],async()=>{const response=await fetch(new URL(entry.assets[index],location.href).href);if(!response.ok)throw new Error('HTTP '+response.status+' — check that the images folder is beside demo-content.html.');return response.blob();});
+      const blob=await step('Loading local sample image '+entry.assets[index],async()=>{const response=await fetch(new URL(entry.assets[index],document.baseURI).href);if(!response.ok)throw new Error('HTTP '+response.status+' — check that the images folder is at the site root.');return response.blob();});
       await step('Uploading sample image to Supabase photo storage',async()=>error(await bucket.upload(path,blob,{contentType:'image/jpeg',upsert:false})));
     }
     return {path,alt:'Illustrated demo landscape; not a real mission photograph.',caption:`Demo illustration ${index+1} — sample artwork, not a real mission photo.`,sample:true};

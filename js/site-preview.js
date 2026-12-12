@@ -7,7 +7,7 @@ window.JournalSitePreview = (() => {
   const fieldBadge = document.querySelector('#site-preview-field');
   const layout = document.querySelector('#site-editor-layout');
   const toggles = [...layout.querySelectorAll('[data-toggle-site-preview]')];
-  const pages = { Home: 'index.html', 'About Us': 'about.html', 'The Journey': 'chapters.html', Photos: 'gallery.html' };
+  const pages = { Home: './', 'About Us': 'about/', 'The Journey': 'chapters/', Photos: 'gallery/' };
   let page;
   let focus;
   let activeText;

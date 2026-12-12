@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    if (location.protocol !== 'file:' && location.pathname.endsWith('/index.html')) {
+      history.replaceState(null, '', location.pathname.slice(0, -'index.html'.length) + location.search + location.hash);
+    }
+  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Along the Way</title>
@@ -36,11 +41,11 @@
   <script src="js/config.js?v=photo-opening"></script><script src="js/site-copy.js?v=start-here2"></script>
   <script src="js/backend.js"></script>
   <script src="js/journey.js"></script>
-  <script src="js/reader.js"></script>
+  <script src="js/reader.js?v=clean-urls"></script>
   <script src="js/family-photos.js?v=family-album-edit"></script>
   <script src="js/site-photos.js?v=family-album-edit"></script>
   
-  <script src="js/main.js?v=start-here2"></script>
+  <script src="js/main.js?v=clean-urls"></script>
   <script src="js/home-interactions.js" defer></script>
 </body>
 </html>

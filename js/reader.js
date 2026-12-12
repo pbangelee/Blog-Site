@@ -1,7 +1,7 @@
 /* One renderer for the published entry and the private reader preview. */
 window.JournalReader=(()=>{
-const NAV = [["index.html","Home","home"],["about.html","About Us","about"],["chapters.html","The Journey","chapters"],["gallery.html","Photos","gallery"]];
-const entryUrl=e=>e?`entry.html?id=${encodeURIComponent(e.id)}`:'entries.html';
+const NAV = [["./","Home","home"],["about/","About Us","about"],["chapters/","The Journey","chapters"],["gallery/","Photos","gallery"]];
+const entryUrl=e=>e?`entry/?id=${encodeURIComponent(e.id)}`:'entries/';
 const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
 const IMAGE_SIZES = {"images/hero-ocean.jpg": [1800, 1100], "images/chapter-mtc.jpg": [1200, 800], "images/mtc-class.jpg": [800, 1100], "images/chapter-mission.jpg": [1200, 800], "images/market.jpg": [1200, 800], "images/mtc-garden.jpg": [1200, 800], "images/author-placeholder.jpg": [700, 700], "images/mtc-gate.jpg": [1200, 800], "images/market-hills.jpg": [800, 1100], "images/envelope.jpg": [1200, 800], "images/mtc-walk.jpg": [1200, 800], "images/bus-ride.jpg": [1200, 800], "images/arrival.jpg": [1200, 800], "images/packing.jpg": [1200, 800], "images/chapter-before.jpg": [1200, 800]};
 const attr = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[c]));
@@ -17,10 +17,10 @@ const current=['chapter','entry','entries'].includes(page)?'chapters':page;
 return {header:`
     <div class="topline"><div class="container">Little moments & lessons along the way <span>SAN DIEGO, CA · A MISSION JOURNAL</span></div></div>
     <div class="container header-inner">
-      <a class="brand" href="index.html"><img class="brand-logo" src="images/brand/logo-horizontal.svg" alt="Along the Way"></a>
+      <a class="brand" href="./"><img class="brand-logo" src="images/brand/logo-horizontal.svg" alt="Along the Way"></a>
       <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav id="site-nav" class="site-nav" aria-label="Main">${NAV.map(([h,t,k])=>`<a href="${h}"${k===current?' aria-current="page"':""}>${t}</a>`).join("")}</nav>
-    </div>`,footer:`<div class="container footer-top"><a class="brand" href="index.html"><img class="brand-logo" src="images/brand/logo-stacked.svg" alt="Along the Way"></a><nav aria-label="Footer">${NAV.map(([h,t])=>`<a href="${h}">${t}</a>`).join("")}</nav><span class="hand">our little corner of the field.</span></div><div class="container footer-bottom"><p data-site-copy="footer_note">A journey of faith, service, and becoming.</p><p class="sample-note">A personal journal · <a href="about.html">About us</a></p></div>`};
+    </div>`,footer:`<div class="container footer-top"><a class="brand" href="./"><img class="brand-logo" src="images/brand/logo-stacked.svg" alt="Along the Way"></a><nav aria-label="Footer">${NAV.map(([h,t])=>`<a href="${h}">${t}</a>`).join("")}</nav><span class="hand">our little corner of the field.</span></div><div class="container footer-bottom"><p data-site-copy="footer_note">A journey of faith, service, and becoming.</p><p class="sample-note">A personal journal · <a href="about/">About us</a></p></div>`};
 }
 // A cropped cover keeps its crop on the page, but the enlarged view shows the whole original photograph.
 function coverFull(J,e){
@@ -48,11 +48,11 @@ function article(e,{journal:J,journey:Journey,ordered:orderedEntries=[],share=tr
                                   : `<span class="pn pn-${label} pn-end"><span>${label === "prev" ? "Previous" : "Next"}</span>${label === "prev" ? "This is the first entry" : "This is the latest entry"}</span>`;
     return `<article class="container entry editorial-entry">
       ${figure(J.photos[e.cover], "cover story-cover", coverFull(J,e))}
-      <header class="entry-head"><p class="reading-label">From the journal <span aria-hidden="true">/</span> ${Math.max(1,Math.ceil(e.body.filter(b=>b.type==="p").map(b=>b.text).join(" ").split(/\s+/).length/200))} MIN READ</p><p class="meta"><a href="entries.html?year=${encodeURIComponent(Journey.forEntry(e)?.id||'')}">${attr(Journey.forEntry(e)?.title||'The Journey')}</a> <span aria-hidden="true">&middot;</span> <time datetime="${e.date}">${fmtDate(e.date)}</time></p><h1>${e.title}</h1>${share?shareButton(e):""}</header>
-      ${e.byline?`<p class="entry-byline">By ${attr(e.byline)}</p>`:""}${(e.themes||[]).length?`<div class="entry-themes">${e.themes.map(t=>`<a style="${Journey.themeStyle(t)}" href="entries.html?theme=${encodeURIComponent(t)}">${attr(Journey.themeName(t))}</a>`).join("")}</div>`:""}
+      <header class="entry-head"><p class="reading-label">From the journal <span aria-hidden="true">/</span> ${Math.max(1,Math.ceil(e.body.filter(b=>b.type==="p").map(b=>b.text).join(" ").split(/\s+/).length/200))} MIN READ</p><p class="meta"><a href="entries/?year=${encodeURIComponent(Journey.forEntry(e)?.id||'')}">${attr(Journey.forEntry(e)?.title||'The Journey')}</a> <span aria-hidden="true">&middot;</span> <time datetime="${e.date}">${fmtDate(e.date)}</time></p><h1>${e.title}</h1>${share?shareButton(e):""}</header>
+      ${e.byline?`<p class="entry-byline">By ${attr(e.byline)}</p>`:""}${(e.themes||[]).length?`<div class="entry-themes">${e.themes.map(t=>`<a style="${Journey.themeStyle(t)}" href="entries/?theme=${encodeURIComponent(t)}">${attr(Journey.themeName(t))}</a>`).join("")}</div>`:""}
       <div class="prose">${body}</div>
       <nav class="pn-wrap" aria-label="Entry navigation">${nav(prev, "prev")}${nav(next, "next")}</nav>
-      <p class="center"><a class="read-more" href="entries.html?year=${encodeURIComponent(Journey.forEntry(e)?.id||'')}">Back to ${attr(Journey.forEntry(e)?.title||'the journey')}</a></p></article>`;
+      <p class="center"><a class="read-more" href="entries/?year=${encodeURIComponent(Journey.forEntry(e)?.id||'')}">Back to ${attr(Journey.forEntry(e)?.title||'the journey')}</a></p></article>`;
 }
 function documentMarkup(e,options,base){
  const shared=chrome(),escape=attr;
@@ -82,11 +82,11 @@ document.addEventListener('click', event=>{
 // ---- Share menu behaviour ----
 // Entries that have a generated share page (share/index.json) are shared through that page so that
 // Messages, Facebook and email show the cover photo, title and a short note. Others share the plain entry link.
-let sharePages=null;
-const loadSharePages=()=>{if(sharePages)return;sharePages=new Set();fetch('share/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j)(j.ids||j).forEach(id=>sharePages.add(id));}).catch(()=>{});};
+let sharePages=null, shareDirectoryUrls=false;
+const loadSharePages=()=>{if(sharePages)return;sharePages=new Set();fetch('share/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j){shareDirectoryUrls=j.directoryUrls===true;(j.ids||j).forEach(id=>sharePages.add(id));}}).catch(()=>{});};
 const shareLink=id=>{
-  const dir=new URL('.',location.href).href;
-  return sharePages&&sharePages.has(id)?`${dir}share/${encodeURIComponent(id)}.html`:`${dir}entry.html?id=${encodeURIComponent(id)}`;
+  const dir=document.baseURI;
+  return sharePages&&sharePages.has(id)?`${dir}share/${encodeURIComponent(id)}${shareDirectoryUrls ? "/" : ".html"}`:`${dir}entry/?id=${encodeURIComponent(id)}`;
 };
 const shareMessage=title=>`Thought you\u2019d enjoy this story from Along the Way: \u201c${title}\u201d`;
 let shareNote,shareNoteTimer;

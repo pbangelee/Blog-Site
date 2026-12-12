@@ -4,7 +4,7 @@ Builds the little "link preview" pages that make shared stories look cute.
 
 Why this exists: the site loads each story with JavaScript, but Messages, Facebook, WhatsApp and email
 read a link WITHOUT running JavaScript. So for every PUBLISHED story this script writes
-    share/<id>.html   a tiny page with the title, a short note and the cover photo for the preview card
+    share/<id>/       a tiny page with the title, a short note and the cover photo for the preview card
     share/<id>.jpg    the cover photo, cropped to the shape preview cards use (1200 x 630)
     share/index.json  the list of stories that have a preview page (the Share button reads this)
 People who open a shared link are sent straight on to the real story.
@@ -62,16 +62,17 @@ def crop_card(raw):
         nh = int(w / target); y = int((h - nh) * 0.30); im = im.crop((0, y, w, y + nh))
     return im.resize(CARD, Image.LANCZOS)
 
-def page(site, entry, has_photo):
+def page(site, entry, has_photo, *, legacy=False):
     e = lambda s: html.escape(s, quote=True)
-    sid = urllib.parse.quote(entry["id"])
-    url = f"{site}/share/{sid}.html"
+    sid = urllib.parse.quote(entry["id"], safe="")
+    url = f"{site}/share/{sid}/"
     image = f"{site}/share/{sid}.jpg" if has_photo else f"{site}/share/default.jpg"
     title = plain(entry.get("title", ""), 120) or "A story from Along the Way"
     when = pretty_date(entry.get("entry_date", ""))
     desc = plain(entry.get("excerpt", "")) or "A story from Along the Way, our little corner of the field."
     if when: desc = f"{when} · {desc}"
-    go = f"../entry.html?id={sid}"
+    root = "../" if legacy else "../../"
+    go = f"{root}entry/?id={sid}"
     alt = "The cover photo for this story" if has_photo else "Along the Way"
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -89,7 +90,7 @@ def page(site, entry, has_photo):
 <meta property="og:image:alt" content="{e(alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{e(image)}">
-<link rel="icon" href="../images/brand/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../images/brand/apple-touch-icon.png">
+<link rel="icon" href="{root}images/brand/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{root}images/brand/apple-touch-icon.png">
 <meta http-equiv="refresh" content="0; url={e(go)}">
 <script>location.replace({json.dumps(go)});</script>
 <style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#fbf9f4;color:#342e28;font:16px/1.6 system-ui,sans-serif;text-align:center}}a{{color:#62412f}}</style>
@@ -114,14 +115,22 @@ def build(cfg, entries, fetch):
                 print(f"  (no cover photo for {entry['id']}: {err})")
         if not has_photo:
             (SHARE / f"{entry['id']}.jpg").unlink(missing_ok=True)
-        (SHARE / f"{entry['id']}.html").write_text(page(cfg["site"], entry, has_photo), encoding="utf-8")
+        folder = SHARE / entry["id"]
+        folder.mkdir(exist_ok=True)
+        (folder / "index.html").write_text(page(cfg["site"], entry, has_photo), encoding="utf-8")
+        legacy_page = SHARE / f"{entry['id']}.html"
+        if legacy_page.is_file():
+            legacy_page.write_text(page(cfg["site"], entry, has_photo, legacy=True), encoding="utf-8")
         keep.append(entry["id"])
         print("  ✓", entry.get("title", entry["id"]))
     # Anything no longer published loses its page and picture.
     for f in list(SHARE.glob("*.html")) + list(SHARE.glob("*.jpg")):
         if f.stem not in keep and f.stem != "default":
             f.unlink(); print("  removed", f.name)
-    (SHARE / "index.json").write_text(json.dumps({"ids": keep}, indent=1), encoding="utf-8")
+    for page_file in SHARE.glob("*/index.html"):
+        if page_file.parent.name not in keep:
+            page_file.unlink()
+    (SHARE / "index.json").write_text(json.dumps({"ids": keep, "directoryUrls": True}, indent=1), encoding="utf-8")
     return keep
 
 def main():
