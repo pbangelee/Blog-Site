@@ -652,7 +652,6 @@ body.guided-room{
   background: #a85844;
 }
 
-#homepage-feature-controls fieldset,
 .home-word-group {
   min-width: 0;
   margin: 0 0 18px;
@@ -661,49 +660,7 @@ body.guided-room{
   border-radius: 10px;
 }
 
-#homepage-feature-controls fieldset:last-child {
-  margin-bottom: 0;
-}
-
-#homepage-feature-controls legend,
 .home-word-group legend {
   padding-inline: 6px;
   font-weight: 600;
-}
-
-.homepage-feature-options {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 6px;
-  max-height: 300px;
-  overflow-y: auto;
-}
-
-.guided-room .homepage-feature-options label {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 44px;
-  padding: 6px;
-  margin: 0;
-}
-
-.guided-room .homepage-feature-options input {
-  flex: none;
-  width: auto;
-  min-height: auto;
-  margin: 0;
-  accent-color: var(--accent);
-}
-
-.homepage-feature-options img {
-  width: 44px;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: 4px;
-}
-
-.homepage-feature-options small {
-  display: block;
-  color: var(--ink-soft);
 }

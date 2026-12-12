@@ -326,7 +326,7 @@
 
   async function init(){if(!B.configured){lock();message('Connect your Supabase project before signing in.');return;}try{db=B.connect();db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')lock();});await authorize();}catch(e){lock();message(e.message,true);}}
   document.addEventListener('click',e=>{document.querySelectorAll('details.more-menu[open],details.block-menu[open]').forEach(d=>{if(!d.contains(e.target))d.removeAttribute('open');});});
-  siteText.bind(guard, () => db, () => published);
+  siteText.bind(guard, () => db);
   sitePhotos.bind(guard, () => db, compress);
   init();
 })();

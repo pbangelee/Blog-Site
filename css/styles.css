@@ -450,10 +450,31 @@ body[data-page]:not([data-page="admin"]) .family-scrapbook{--album-blue:#f4e1d4;
 .family-tape{background:#dfc5a9b3}.family-margin-note,.family-book-end>.hand,.family-cover-copy>.family-cover-note,.family-section-number,.family-note summary{color:#8a5c45}.family-note summary{border-color:#ddc4b3}
 .family-viewer::backdrop{background:#38271fdb}.family-viewer #family-viewer-image{background:#f0e3d5}
 
-/* Add a visual guide only to the active field in the private site preview. */
-[data-site-preview-active] {
-  outline: 2px solid #a85844;
-  outline-offset: 5px;
-  border-radius: 5px;
-  box-shadow: 0 0 0 8px rgb(255 239 228 / 88%);
+/* Visual guides inserted only in the Writing Room iframe. */
+.site-preview-outline {
+  position: fixed;
+  z-index: 1300;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 2px solid #a85844;
+  border-radius: 6px;
+  box-shadow: 0 0 0 3px rgb(255 239 228 / 92%);
+}
+
+.site-preview-example {
+  margin-block: 24px;
+  padding: 16px 20px;
+  border: 1px dashed #d8b7a5;
+  border-radius: 8px;
+  background: #fcf4eb;
+}
+
+.site-preview-example small {
+  color: #795a4a;
+}
+
+.site-preview-example p {
+  margin: 12px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 1.1rem;
 }

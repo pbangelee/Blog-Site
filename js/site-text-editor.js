@@ -2,8 +2,6 @@
    one save bar publishes every changed field at once. */
 window.JournalSiteTextEditor = (() => {
   const copy = window.JournalSiteCopy;
-  const features = window.JournalHomeFeatureEditor;
-  let publishedEntries;
   const form = document.querySelector('#site-text-form');
   const status = document.querySelector('#site-text-status');
   const retry = document.querySelector('#retry-site-text');
@@ -80,10 +78,6 @@ window.JournalSiteTextEditor = (() => {
       }
       markField(key);
     }
-    features?.draw(values, publishedEntries?.() || [], () => {
-      updateBar();
-      window.JournalSitePreview?.refresh();
-    });
     form.hidden = false;
     bar.hidden = false;
     updateBar();
@@ -109,9 +103,6 @@ window.JournalSiteTextEditor = (() => {
       const fallback = copy.fields[key].fallback;
       const after = input.value.trim() || fallback;
       if (after !== savedValue(key)) changed.set(key, after === fallback ? '' : after);
-    }
-    for (const [key, value] of features?.values() || []) {
-      if (value !== (baseline.get(key) || '')) changed.set(key, value);
     }
     return changed;
   }
@@ -141,7 +132,6 @@ window.JournalSiteTextEditor = (() => {
   function reset() {
     baseline = undefined;
     clearFields();
-    features?.reset();
     form.hidden = true;
     bar.hidden = true;
     retry.hidden = true;
@@ -150,7 +140,7 @@ window.JournalSiteTextEditor = (() => {
   }
 
   function previewValues() {
-    return new Map([...inputs].map(([key, { input }]) => [key, input.value.trim()]).concat([...(features?.values() || [])]));
+    return new Map([...inputs].map(([key, { input }]) => [key, input.value.trim()]));
   }
 
   async function load(db) {
@@ -170,8 +160,7 @@ window.JournalSiteTextEditor = (() => {
     }
   }
 
-  function bind(guard, connection, getPublishedEntries) {
-    publishedEntries = getPublishedEntries;
+  function bind(guard, connection) {
     retry.onclick = () => guard(() => load(connection()));
     discardButton.onclick = () => {
       if (!confirm('Discard your unsaved page changes?')) return;

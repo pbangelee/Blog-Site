@@ -14,51 +14,131 @@ const publicPhotos = window.JournalBackend?.configured ? window.JournalSitePhoto
   Boolean(sitePreview)
 ) : undefined;
 let siteCopyValues;
-let siteCopyReady = !window.JournalBackend?.configured;
 let focusFamilyPhoto;
 let highlightedText;
+let previewOutline;
+let previewExample;
+let pendingOutlineFrame;
+
+function updatePreviewOutline() {
+  if (pendingOutlineFrame) return;
+  pendingOutlineFrame = requestAnimationFrame(() => {
+    pendingOutlineFrame = undefined;
+    if (!highlightedText?.isConnected) {
+      if (previewOutline) previewOutline.hidden = true;
+      return;
+    }
+    const range = document.createRange();
+    range.selectNodeContents(highlightedText);
+    const text = range.getBoundingClientRect();
+    const bounds = text.width && text.height ? text : highlightedText.getBoundingClientRect();
+    const left = Math.max(4, bounds.left - 7);
+    const top = Math.max(4, bounds.top - 5);
+    const right = Math.min(innerWidth - 4, bounds.right + 7);
+    const bottom = Math.min(innerHeight - 4, bounds.bottom + 5);
+    previewOutline.hidden = right <= left || bottom <= top;
+    if (previewOutline.hidden) return;
+    Object.assign(previewOutline.style, {
+      left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px`
+    });
+  });
+}
+
+function previewTextTarget(key, copy) {
+  const actual = key && [...document.querySelectorAll(`[data-site-copy="${CSS.escape(key)}"]`)]
+    .find(target => target.getClientRects().length && getComputedStyle(target).visibility === 'visible');
+  if (actual || !key || document.body.dataset.page !== 'home') {
+    previewExample?.remove();
+    previewExample = undefined;
+    return actual || null;
+  }
+
+  // A field can still be edited when its public section has no stories, tags, or images yet.
+  const field = siteCopy.fields[key];
+  const anchor = {
+    Journal: '#stories', Tags: '#home-featured-tags', 'Photo strip': '#home-featured-photos',
+    Family: '#home-family-album', Journey: '#home-journey-title'
+  }[field?.section];
+  const section = anchor && document.querySelector(anchor);
+  if (!section) return null;
+  if (!previewExample?.isConnected || previewExample.dataset.previewKey !== key) {
+    previewExample?.remove();
+    previewExample = document.createElement('aside');
+    previewExample.className = 'site-preview-example container';
+    previewExample.dataset.previewKey = key;
+    const note = document.createElement('small');
+    note.textContent = 'Preview only · This text appears when the section has content.';
+    previewExample.append(note, document.createElement('p'));
+    section.after(previewExample);
+  }
+  const sample = previewExample.querySelector('p');
+  sample.textContent = copy.get(key) || field.fallback;
+  return sample;
+}
+
+function scrollPreviewTo(target) {
+  const strip = target.closest('.life-track');
+  if (strip) {
+    const frame = strip.getBoundingClientRect();
+    const item = target.getBoundingClientRect();
+    if (item.left < frame.left || item.right > frame.right) {
+      strip.scrollLeft += item.left - frame.left - 12;
+    }
+  }
+  const bounds = target.getBoundingClientRect();
+  const inset = Math.max(83, (window.innerHeight - bounds.height) / 2);
+  window.scrollTo({ top: Math.max(0, window.scrollY + bounds.top - inset), behavior: 'instant' });
+}
 let albumGroups = publicPhotos ? [] : window.JournalFamilyPhotos?.groups(new Map()) || [];
 let albumUnavailable = false;
 const applySiteCopy = sitePreview ? siteCopy.forPreview() : siteCopy?.apply;
 
 function updateSitePreview() {
   if (!sitePreview) {
-    if (siteCopyReady) renderHomeFeatures(siteCopyValues);
+    renderHomeFeatures();
     if (siteCopyValues) applySiteCopy(siteCopyValues);
     return;
   }
   const draft = sitePreview.draft(window);
   if (!draft) return;
   const copy = new Map([...(siteCopyValues || []), ...draft.text]);
-  if (siteCopyReady) renderHomeFeatures(copy);
+  renderHomeFeatures();
   applySiteCopy(copy);
   publicPhotos?.setPreview(draft.photos);
-  const nextHighlight = draft.activeText
-    ? document.querySelector(`[data-site-copy="${CSS.escape(draft.activeText)}"]`)
-    : null;
-  if (highlightedText !== nextHighlight) {
-    highlightedText?.removeAttribute('data-site-preview-active');
-    nextHighlight?.setAttribute('data-site-preview-active', '');
-    highlightedText = nextHighlight;
+  const nextHighlight = previewTextTarget(draft.activeText, copy);
+  if (nextHighlight && !previewOutline) {
+    previewOutline = document.createElement('div');
+    previewOutline.className = 'site-preview-outline';
+    previewOutline.setAttribute('aria-hidden', 'true');
+    document.body.append(previewOutline);
   }
+  const previousHighlight = highlightedText;
+  highlightedText = nextHighlight;
+  updatePreviewOutline();
   const focus = draft.focus;
-  if (!focus) return;
+  if (!focus) {
+    if (nextHighlight && previousHighlight && !previousHighlight.isConnected) scrollPreviewTo(nextHighlight);
+    return;
+  }
   if (focus.type === 'photo' && /^(family|album)-/.test(focus.key)) {
     if (focusFamilyPhoto?.(focus.key)) sitePreview.focused(window, focus);
     return;
   }
   focusFamilyPhoto?.();
   const attribute = focus.type === 'photo' ? 'site-photo' : 'site-copy';
-  const target = document.querySelector(`[data-${attribute}="${CSS.escape(focus.key)}"]`);
+  const target = focus.type === 'text'
+    ? nextHighlight
+    : document.querySelector(`[data-${attribute}="${CSS.escape(focus.key)}"]`);
   if (!target) return;
-  const bounds = target.getBoundingClientRect();
-  const inset = Math.max(83, (window.innerHeight - bounds.height) / 2);
-  window.scrollTo({ top: Math.max(0, window.scrollY + bounds.top - inset), behavior: 'instant' });
+  scrollPreviewTo(target);
   sitePreview.focused(window, focus);
 }
 
 if (sitePreview) {
   window.addEventListener('site-preview-change', updateSitePreview);
+  window.addEventListener('resize', updatePreviewOutline);
+  window.addEventListener('scroll', updatePreviewOutline, { capture: true, passive: true });
+  document.fonts?.ready.then(updatePreviewOutline);
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href]');
     if (link && !link.getAttribute('href').startsWith('#')) event.preventDefault();
@@ -162,26 +242,17 @@ function homeFamilyMarkup() {
   return lineItems.length?`<section class="container home-family-preview" aria-labelledby="home-family-title"><div class="home-family-copy"><p class="eyebrow" data-site-copy="home_family_eyebrow">The people along the way</p><h2 id="home-family-title" data-site-copy="home_family_heading">A little more <br>about <em>us.</em></h2><p data-site-copy="home_family_intro">Meet our family, one photograph at a time.</p><a class="family-album-link" href="about.html#our-family" data-site-copy="home_family_link">Open our family album</a></div><div class="home-family-stack clothesline-wrap"><div class="clothesline" style="--count:${lineItems.length}"><svg class="clothesline-string" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M-4 6 Q300 64 604 6"/></svg><ul class="clothesline-photos" aria-label="Family photographs">${lineItems.map((it,i)=>{const t=(i+.5)/lineItems.length,drop=Math.round(6+116*t*(1-t));return `<li style="--i:${i};--r:${lineTilt[i%lineTilt.length]}deg;--drop:${drop}px"><a class="line-photo" href="about.html?group=${attr(it.id)}#our-family" aria-label="${attr(it.label)}, ${it.n} ${it.n===1?'photograph':'photographs'}. Open in the family album."><span class="line-pin" aria-hidden="true"></span><span class="line-photo-img">${familyImage(it.photo,'(max-width:760px) 30vw, 200px')}</span><span class="line-caption"><span class="line-name">${attr(it.label)}</span><span class="line-count">${it.n} ${it.n===1?'photo':'photos'}</span></span></a></li>`;}).join('')}</ul></div><p class="clothesline-hint" aria-hidden="true" data-site-copy="home_family_hint">tap a photo to open it</p></div></section>`:'';
 }
 
-function renderHomeFeatures(values) {
+function renderHomeFeatures() {
   const tags = document.getElementById('home-featured-tags');
   const shelf = document.getElementById('home-featured-photos');
-  const features = window.JournalHomeFeatures;
-  if (!tags || !shelf || !features) return;
+  if (!tags || !shelf || tags.dataset.rendered) return;
 
-  const tagSetting = values?.get('home_featured_tags') || '';
-  if (tags.dataset.setting !== tagSetting) {
-    const candidates = Journey.themes.filter(id => newestFirst.some(entry => (entry.themes || []).includes(id)));
-    const usedThemes = features.choose('home_featured_tags', tagSetting, candidates, id => id);
-    tags.innerHTML = usedThemes.length?`<section class="journal-theme-explorer" aria-labelledby="home-themes-title"><div class="container"><div class="journal-theme-intro"><p class="eyebrow">What we’re learning</p><h2 id="home-themes-title" data-site-copy="home_tags_heading">What we’re learning along the way</h2><p data-site-copy="home_tags_intro">Explore by themes.</p></div><div class="journal-theme-links">${usedThemes.map(t=>{const count=newestFirst.filter(e=>(e.themes||[]).includes(t)).length;return `<a href="entries.html?theme=${encodeURIComponent(t)}" style="--theme-color:${Journey.themeColor(t)}">${themeDrawing(t)}<span class="journal-theme-name">${attr(Journey.themeName(t))}</span><span class="journal-theme-count"><span class="theme-count-number" data-count="${count}" aria-hidden="true">${count}</span><span class="sr-only">${count}</span> <span class="theme-count-label">${count===1?'story':'stories'}</span></span></a>`;}).join('')}</div></div></section>`:'';
-    tags.dataset.setting = tagSetting;
-  }
+  const usedThemes = Journey.themes.filter(id => newestFirst.some(entry => (entry.themes || []).includes(id)));
+  tags.innerHTML = usedThemes.length?`<section class="journal-theme-explorer" aria-labelledby="home-themes-title"><div class="container"><div class="journal-theme-intro"><p class="eyebrow">What we’re learning</p><h2 id="home-themes-title" data-site-copy="home_tags_heading">What we’re learning along the way</h2><p data-site-copy="home_tags_intro">Explore by themes.</p></div><div class="journal-theme-links">${usedThemes.map(t=>{const count=newestFirst.filter(e=>(e.themes||[]).includes(t)).length;return `<a href="entries.html?theme=${encodeURIComponent(t)}" style="--theme-color:${Journey.themeColor(t)}">${themeDrawing(t)}<span class="journal-theme-name">${attr(Journey.themeName(t))}</span><span class="journal-theme-count"><span class="theme-count-number" data-count="${count}" aria-hidden="true">${count}</span><span class="sr-only">${count}</span> <span class="theme-count-label">${count===1?'story':'stories'}</span></span></a>`;}).join('')}</div></div></section>`:'';
+  tags.dataset.rendered = 'true';
 
-  const photoSetting = values?.get('home_featured_photos') || '';
-  if (shelf.dataset.setting !== photoSetting) {
-    const real = features.choose('home_featured_photos', photoSetting, allPhotos().reverse(), photo => photo.path);
-    shelf.innerHTML = real.length?`<section class="container journal-photo-shelf" aria-labelledby="home-photos-title"><div class="section-heading"><div><p class="eyebrow" data-site-copy="home_photos_eyebrow">Little glimpses</p><h2 id="home-photos-title" data-site-copy="home_photos_heading">Life between the lines.</h2></div><a class="journal-text-link" href="gallery.html" data-site-copy="home_photos_link">All photographs</a></div><div class="life-strip" data-strip><div class="life-track" data-track tabindex="0" role="region" aria-label="Photographs from the journal. Scroll sideways to see more.">${real.map((p,i)=>{const t=p.entry?.titleText||p.entry?.title||'From the journal';return `<a class="life-card" style="--r:${[-1.6,1.2,-.8,1.8,-1.2,.9][i%6]}deg" href="${p.entry?.id?`entry.html?id=${encodeURIComponent(p.entry.id)}`:`gallery.html?photo=${encodeURIComponent(p.id)}`}" aria-label="Read journal entry: ${attr(t)}"><span class="life-photo">${img(p)}</span><span class="life-caption"><span class="life-title"><span data-site-copy="home_photos_story_link">Read the story</span> <span aria-hidden="true">↗</span></span></span></a>`;}).join('')}</div><div class="life-controls" data-controls><span class="life-hint" data-site-copy="home_photos_hint">Drag or swipe</span><div class="life-progress" aria-hidden="true"><span data-progress></span></div><div class="life-arrows"><button type="button" class="life-arrow" data-dir="-1" aria-label="Previous photographs"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button><button type="button" class="life-arrow" data-dir="1" aria-label="Next photographs"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></div></div></div></section>`:'';
-    shelf.dataset.setting = photoSetting;
-  }
+  const real = allPhotos().slice(-12).reverse();
+  shelf.innerHTML = real.length?`<section class="container journal-photo-shelf" aria-labelledby="home-photos-title"><div class="section-heading"><div><p class="eyebrow" data-site-copy="home_photos_eyebrow">Little glimpses</p><h2 id="home-photos-title" data-site-copy="home_photos_heading">Life between the lines.</h2></div><a class="journal-text-link" href="gallery.html" data-site-copy="home_photos_link">All photographs</a></div><div class="life-strip" data-strip><div class="life-track" data-track tabindex="0" role="region" aria-label="Photographs from the journal. Scroll sideways to see more.">${real.map((p,i)=>{const t=p.entry?.titleText||p.entry?.title||'From the journal';return `<a class="life-card" style="--r:${[-1.6,1.2,-.8,1.8,-1.2,.9][i%6]}deg" href="${p.entry?.id?`entry.html?id=${encodeURIComponent(p.entry.id)}`:`gallery.html?photo=${encodeURIComponent(p.id)}`}" aria-label="Read journal entry: ${attr(t)}"><span class="life-photo">${img(p)}</span><span class="life-caption"><span class="life-title"><span data-site-copy="home_photos_story_link">Read the story</span> <span aria-hidden="true">↗</span></span></span></a>`;}).join('')}</div><div class="life-controls" data-controls><span class="life-hint" data-site-copy="home_photos_hint">Drag or swipe</span><div class="life-progress" aria-hidden="true"><span data-progress></span></div><div class="life-arrows"><button type="button" class="life-arrow" data-dir="-1" aria-label="Previous photographs"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button><button type="button" class="life-arrow" data-dir="1" aria-label="Next photographs"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></div></div></div></section>`:'';
 }
 
 /* ---------- page renderers ---------- */
@@ -362,7 +433,6 @@ if (siteCopy && window.JournalBackend?.configured) {
     })
     .catch(() => { /* The built-in text stays visible if overrides cannot be loaded. */ })
     .finally(() => {
-      siteCopyReady = true;
       updateSitePreview();
     });
 }

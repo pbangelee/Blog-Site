@@ -93,4 +93,4 @@ Choose **Preview site** in **Site text** or **Site photos**. The private preview
 
 To add or remove photos, run `backend/upgrade-family-album.sql` after the earlier photo upgrades. In **Site pages → About Us → Family album**, expand a group and choose **Add photo** or **Remove from album**. Removed photos can be put back from the same group.
 
-On **Site pages → Home**, set featured tags and the photo strip to show automatically, choose which items appear, or hide the section. Cover wording, small headings, descriptions, and link labels are under **Words**. Run `backend/upgrade-homepage-features.sql` before saving these new fields on an existing database.
+The homepage shows tags and recent photographs from published stories automatically. Under **Site pages → Home → Words**, edit the section headings, descriptions, and link labels. Run `backend/upgrade-homepage-features.sql` before saving these new fields on an existing database.

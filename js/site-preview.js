@@ -49,7 +49,7 @@ window.JournalSitePreview = (() => {
     pagePicker.value = next;
     if (page !== next) {
       page = next;
-      frame.src = `${pages[next]}?preview=site-content`;
+      frame.src = `${pages[next]}?preview=site-content&v=word-focus`;
     }
     refresh();
   }
@@ -57,10 +57,6 @@ window.JournalSitePreview = (() => {
   function targetFor(input) {
     const slot = input.closest('[data-photo-slot]')?.dataset.photoSlot;
     if (slot) return { type: 'photo', key: slot, page: slot === 'home' ? 'Home' : 'About Us' };
-    const selection = input.closest('[data-home-selection]')?.dataset.homeSelection;
-    if (selection) {
-      return { type: 'text', key: selection === 'home_featured_tags' ? 'home_tags_heading' : 'home_photos_heading', page: 'Home' };
-    }
     if (!input.closest('[data-text-area]')) return null;
     const field = window.JournalSiteCopy.fields[input.name];
     return field && { type: 'text', key: input.name, page: field.page };
@@ -126,7 +122,15 @@ window.JournalSitePreview = (() => {
   });
   for (const event of ['input', 'change']) {
     layout.addEventListener(event, e => {
-      if (targetFor(e.target)) refresh();
+      const target = targetFor(e.target);
+      if (!target || panel.hidden) return;
+      if (target.type === 'text' && activeText !== target.key) {
+        lastTarget = focus = target;
+        markText(target);
+        choose(target.page === 'Footer' ? page || 'Home' : target.page);
+      } else {
+        refresh();
+      }
     });
   }
   pagePicker.onchange = () => {
