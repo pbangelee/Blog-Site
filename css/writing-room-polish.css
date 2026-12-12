@@ -286,3 +286,26 @@ body.guided-room{--paper:#f8f5f0;--card:#fffdfa;--ink:#493a32;--ink-soft:#796b61
 #theme-settings-list .empty-panel .gift-tag-new{margin-top:12px}
 @media(max-width:540px){#theme-settings-list{gap:14px 10px}.gift-tag{padding:8px 10px 8px 32px;min-height:48px;gap:9px}.gift-tag-name{font-size:1rem;flex:0 0 auto;max-width:70%}.gift-tag-count{white-space:normal;font-size:.92rem}}
 @media(prefers-reduced-motion:reduce){.gift-tag,.gift-tag:nth-child(n){transition:none}}
+
+/* Loading screen: a little envelope opens and a letter rises out of it */
+.auth-loading{display:flex;flex-direction:column;align-items:center;gap:10px;margin:clamp(70px,14vh,140px) auto}
+.auth-loading[hidden]{display:none}
+.auth-loading p{margin:0;font:italic 400 1.15rem/1.4 'Bodoni Moda',var(--serif,Georgia),serif;color:#6d554a}
+.loader-envelope{width:120px;height:100px;margin-bottom:8px;overflow:visible}
+.loader-letter rect{fill:#fffdf8;stroke:#e2d4bf}
+.loader-letter path{stroke:#c9b9a2;stroke-width:2;stroke-linecap:round;fill:none}
+.loader-env-body{fill:#f4e8d4}
+.loader-env-fold{fill:#ecdcc2}
+.loader-env-flap{fill:#e6d3b4;transform-box:view-box;transform-origin:60px 44px}
+.loader-env-seal{fill:#a64f37}
+.loader-env-heart{fill:#fde9df}
+.loader-env-flap-shut{animation:loader-shut 2.6s ease-in-out infinite}
+.loader-env-flap-open{transform:scaleY(0);animation:loader-open 2.6s ease-in-out infinite}
+.loader-letter{animation:loader-rise 2.6s ease-in-out infinite}
+.loader-env-seal,.loader-env-heart{animation:loader-seal 2.6s ease-in-out infinite}
+@keyframes loader-shut{0%,12%{transform:scaleY(1)}26%,88%{transform:scaleY(0)}100%{transform:scaleY(1)}}
+@keyframes loader-open{0%,26%{transform:scaleY(0)}40%,80%{transform:scaleY(-1)}88%,100%{transform:scaleY(0)}}
+@keyframes loader-rise{0%,35%{transform:translateY(22px)}60%,78%{transform:translateY(-14px)}100%{transform:translateY(22px)}}
+@keyframes loader-seal{0%,12%{opacity:1}22%,88%{opacity:0}100%{opacity:1}}
+.loader-env-flap-open{filter:brightness(.97)}
+@media (prefers-reduced-motion:reduce){.loader-env-flap-open{display:none}.loader-env-flap,.loader-letter,.loader-env-seal,.loader-env-heart{animation:none}}
