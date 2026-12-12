@@ -393,10 +393,15 @@ button,a{touch-action:manipulation}
 @media(prefers-reduced-motion:no-preference){
   @view-transition{navigation:auto}
   .site-header{view-transition-name:journal-header}
+  /* The homepage bar is see-through over the photo, so it can't be carried
+     over unchanged from the solid bar on other pages: let it fade with the page. */
+  body[data-page="home"] .site-header{view-transition-name:none}
   ::view-transition-old(root){animation:journal-page-out 160ms ease both}
   ::view-transition-new(root){animation:journal-page-in 200ms ease both}
   ::view-transition-group(journal-header){animation-duration:0s}
   ::view-transition-old(journal-header),::view-transition-new(journal-header){animation:none;mix-blend-mode:normal}
+  /* Leaving the homepage there is no old bar to hold, so the solid bar fades in with the page. */
+  ::view-transition-new(journal-header):only-child{animation:journal-page-in 200ms ease both}
   /* Also works when native cross-page transitions are unavailable. */
   main .page-head,main .entry-head,main .shared-welcome{animation:journal-content-in 220ms ease both}
   main .entry-list,main .photo-grid,main .year-grid{animation:journal-content-in 220ms ease both}
