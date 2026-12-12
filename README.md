@@ -54,7 +54,7 @@ The newest upgrade must run last so publishing includes the current metadata. Ne
 
 ## Writing and photographs
 
-Use `admin.html` to sign in. Drafts and notebook pages are private. Publish or Update live entry explicitly to share an entry. Photos used in published entries appear in the public gallery automatically.
+Use `writingroom.html` to sign in. Drafts and notebook pages are private. Publish or Update live entry explicitly to share an entry. Photos used in published entries appear in the public gallery automatically.
 
 Entry dates choose a mission year automatically, or the author can choose a journey section manually. Themes can be created, renamed, reordered, and deleted in Organize your journal.
 

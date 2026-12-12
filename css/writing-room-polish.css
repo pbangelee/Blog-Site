@@ -13,9 +13,15 @@ body.guided-room{--paper:#f8f5f0;--card:#fffdfa;--ink:#493a32;--ink-soft:#796b61
 .home-helper{font-size:.94rem}
 .guided-room .btn,.guided-room .v-btn{border-radius:9px;font-size:.88rem;min-height:44px}
 .guided-room .btn-big{font-size:.9rem;padding:14px 20px}
-.entry-tabs{margin-bottom:20px}
-.entry-tabs button{font-size:.9rem;padding-inline:4px;margin-right:28px;border-bottom-width:2px}
-.entry-tabs span{background:var(--tint);font-size:.75rem}
+/* Drafts / Shared: one big two-part switch, the chosen side raised in white */
+.entry-tabs{display:flex;gap:4px;max-width:440px;margin-bottom:22px;padding:4px;border:0;border-radius:14px;background:#eadfd1}
+.entry-tabs button{flex:1;min-height:50px;margin:0;padding:10px 12px;border:1px solid transparent;border-radius:11px;background:transparent;color:#7a6356;font:500 1rem/1.2 var(--sans);transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.entry-tabs button:hover{color:var(--ink,#3b2c24)}
+.entry-tabs button[aria-pressed="true"]{background:#fffdf8;border-color:#d8c6ac;color:#3b2c24;box-shadow:0 6px 14px -10px rgba(60,40,30,.6)}
+.entry-tabs button:focus-visible{outline:2px solid var(--accent,#8a5a43);outline-offset:2px}
+.entry-tabs span{min-width:24px;margin-left:7px;padding:1px 8px;border-radius:99px;background:#d9cbb9;color:#4a3a30;font-size:.8rem}
+.entry-tabs button[aria-pressed="true"] span{background:#8a5a43;color:#fff}
+@media (prefers-reduced-motion:reduce){.entry-tabs button{transition:none}}
 .entry-filters{display:flex;align-items:flex-start;gap:22px;margin-bottom:24px}
 .entry-filters .search-field{flex:1;font-size:.78rem;color:var(--ink-soft)}
 .entry-filters input{background:var(--card);border-color:var(--line);font-size:.9rem}

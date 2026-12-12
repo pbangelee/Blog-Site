@@ -12,7 +12,7 @@ See `NEXT-DRAFT.md` for the current interface and the one-time story-tools upgra
 
 You already ran the Writing Room database upgrade. There is **no new SQL to run** for this interface update.
 
-Unzip into a new folder, open it in VS Code, and launch its `admin.html` with Live Server. The existing project connection is included. Use your current login. All existing letters, chapter settings, and photos are kept in the same database.
+Unzip into a new folder, open it in VS Code, and launch its `writingroom.html` with Live Server. The existing project connection is included. Use your current login. All existing letters, chapter settings, and photos are kept in the same database.
 
 Keep the previous folder until you have tried the update. Stop any Live Server serving the old folder before starting the new one.
 

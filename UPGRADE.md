@@ -6,7 +6,7 @@ Your Supabase URL and browser-safe publishable key are already included. Your au
 
 1. Keep your previous website folder as a backup, then unzip this updated folder separately.
 2. Open `backend/upgrade-writing-room.sql` in VS Code. Copy the entire file into a NEW Supabase SQL Editor query and run it once. It runs in a transaction and can safely be run again.
-3. Open this updated folder in VS Code and launch `admin.html` with Live Server. Use your existing author login.
+3. Open this updated folder in VS Code and launch `writingroom.html` with Live Server. Use your existing author login.
 4. Refresh the public site using the updated folder too. After the migration, old website files cannot load entries because draft privacy now uses a separate published-version table. Avoid leaving two Live Servers running on different copies by accident.
 
 Do NOT rerun `backend/setup.sql` on your existing project. New projects must run setup.sql FIRST and upgrade-writing-room.sql SECOND.

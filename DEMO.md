@@ -2,7 +2,7 @@
 
 No new SQL is needed. The demo loader works with the current Writing Room database.
 
-1. Open this website folder in VS Code and launch `admin.html` with Live Server. Sign in with your existing author account.
+1. Open this website folder in VS Code and launch `writingroom.html` with Live Server. Sign in with your existing author account.
 2. Open `demo-content.html` using the same Live Server.
 3. Click **Add demo content** and keep the tab open until it says Done.
 4. Refresh the homepage, chapters, gallery, and Writing Room.
