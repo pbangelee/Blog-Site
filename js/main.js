@@ -347,7 +347,7 @@ const pages = {
       <h1 id="home-title" data-site-copy="home_title"><picture><source media="(max-width: 760px)" srcset="images/brand/logo-stacked.svg"><img src="images/brand/logo-horizontal.svg" alt="Along the Way" width="1806" height="476"></picture></h1>
       <div class="home-opening-copy">
         <p class="home-opening-intro" data-site-copy="home_intro">${attr(config.welcomeIntro || 'A journey of faith, family, and service.')}</p>
-        <a class="home-opening-link" href="#stories"><span data-site-copy="home_opening_link">Explore the journal</span> <span aria-hidden="true">↓</span></a>
+        <a class="home-opening-link" href="#stories"><span data-site-copy="home_opening_link">Explore the journal</span><span class="home-opening-arrow" aria-hidden="true">↓</span></a>
       </div>
     </section>`;
 

@@ -20,7 +20,7 @@ return {header:`
       <a class="brand" href="./"><img class="brand-logo" src="images/brand/logo-horizontal.svg" alt="Along the Way"></a>
       <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav id="site-nav" class="site-nav" aria-label="Main">${NAV.map(([h,t,k])=>`<a href="${h}"${k===current?' aria-current="page"':""}>${t}</a>`).join("")}</nav>
-    </div>`,footer:`<div class="container footer-top"><a class="brand" href="./"><img class="brand-logo" src="images/brand/logo-stacked.svg" alt="Along the Way"></a><nav aria-label="Footer">${NAV.map(([h,t])=>`<a href="${h}">${t}</a>`).join("")}</nav><span class="hand">our little corner of the field.</span></div><div class="container footer-bottom"><p data-site-copy="footer_note">A journey of faith, service, and becoming.</p><p class="sample-note">A personal journal · <a href="about/">About us</a></p></div>`};
+    </div>`,footer:`<div class="container footer-top"><a class="brand" href="./"><img class="brand-logo" src="images/brand/logo-stacked.svg" alt="Along the Way"></a><nav aria-label="Footer">${NAV.map(([h,t])=>`<a href="${h}">${t}</a>`).join("")}</nav><span class="hand">our little corner of the field.</span></div><div class="container footer-bottom"><p data-site-copy="footer_note">A journey of faith, service, and becoming.</p><p class="sample-note">A personal journal · <a href="about/">About us</a></p></div><img class="footer-field" src="images/footer-field.svg" alt="" aria-hidden="true" width="1440" height="180" loading="lazy" decoding="async">`};
 }
 // A cropped cover keeps its crop on the page, but the enlarged view shows the whole original photograph.
 function coverFull(J,e){

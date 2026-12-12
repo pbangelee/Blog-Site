@@ -68,18 +68,19 @@
 .arch:focus-visible .arch-window{outline:2px solid var(--clay);outline-offset:4px}
 
 /* ---------- Sign-off: a little envelope ---------- */
-.about-signoff{display:flex;align-items:center;justify-content:center;gap:clamp(24px,4vw,48px);max-width:780px;margin-inline:auto;padding-block:clamp(40px,5vw,64px) clamp(52px,6vw,84px);border-top:1px solid var(--line)}
-.signoff-envelope{
-  position:relative;flex:0 0 auto;width:130px;height:86px;border-radius:4px;rotate:-6deg;
-  background:#f4e8d4;box-shadow:0 2px 3px rgba(60,40,30,.1),0 18px 26px -16px rgba(60,40,30,.5);overflow:hidden;
-}
-.signoff-envelope::before,.signoff-envelope::after{content:"";position:absolute;inset:0}
-.signoff-envelope::after{background:#ecdcc2;clip-path:polygon(0 100%,50% 46%,100% 100%)}
-.signoff-envelope::before{z-index:1;background:#e6d3b4;clip-path:polygon(0 0,100% 0,50% 60%);filter:drop-shadow(0 2px 2px rgba(60,40,30,.15))}
-.env-seal{position:absolute;z-index:2;left:50%;top:60%;width:30px;height:30px;translate:-50% -50%;display:grid;place-items:center;border-radius:50%;background:var(--clay,#a64f37);color:#fde9df;font-size:.85rem;line-height:1;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),0 2px 4px rgba(60,40,30,.3)}
-.signoff-copy{text-align:left}
-.about-hand{display:block;font:400 clamp(1.9rem,3.4vw,2.6rem)/1.2 var(--hand,'La Belle Aurore',cursive);color:var(--clay-deep);margin-bottom:10px}
-.signoff-copy>p{max-width:46ch;margin:0 0 22px;font:400 1rem/1.8 var(--sans);color:#5b463d}
+.about-signoff{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:640px;margin-inline:auto;padding-block:clamp(40px,5vw,60px) clamp(52px,6vw,80px);border-top:1px solid var(--line)}
+/* A little dotted path wandering to a map pin */
+.signoff-path{display:block;width:min(240px,70vw);height:auto;margin:0 auto 10px;overflow:visible}
+.signoff-trail{fill:none;stroke:#c9ad8f;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:2 8}
+.signoff-copy{text-align:center}
+.about-hand{display:block;font:400 clamp(1.9rem,3.4vw,2.6rem)/1.2 var(--hand,'La Belle Aurore',cursive);color:var(--clay-deep);margin-bottom:8px}
+.signoff-copy>p{max-width:46ch;margin:0 auto 22px;font:400 1rem/1.8 var(--sans);color:#5b463d}
+.signoff-button{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:7px 7px 7px 22px;border-radius:999px;background:#3b2c24;color:#fffaf2;font:500 .74rem/1.2 var(--label,var(--sans));letter-spacing:.14em;text-transform:uppercase;text-decoration:none;transition:translate .2s ease,background .2s ease}
+.signoff-arrow{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fffaf2;color:#3b2c24;font-size:.95rem;letter-spacing:0;transition:translate .2s ease}
+.signoff-button:hover{background:#4d3a30;translate:0 -2px}
+.signoff-button:hover .signoff-arrow{translate:3px 0}
+.signoff-button:focus-visible{outline:2px solid var(--clay,#a64f37);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.signoff-button,.signoff-arrow{transition:none}.signoff-button:hover,.signoff-button:hover .signoff-arrow{translate:none}}
 
 /* ---------- Responsive ---------- */
 @media (max-width:900px){
@@ -95,9 +96,6 @@
   .postcard-stamp svg{width:32px;height:32px}
   .postcard-postmark{top:30px;right:34px;width:104px;height:56px}
   .arches{grid-template-columns:1fr;max-width:220px;gap:28px}
-  .about-signoff{flex-direction:column;text-align:center}
-  .signoff-copy{text-align:center}
-  .signoff-copy>p{margin-inline:auto}
 }
 @media (prefers-reduced-motion:reduce){
   .arch-window,.arch-window img,.arch-count span{transition:none}

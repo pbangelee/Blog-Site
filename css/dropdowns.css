@@ -1,0 +1,114 @@
+/* Dropdowns everywhere: a cream rounded box with a little brown arrow circle.
+   The open list is styled where the browser allows it (Chrome, Edge); iPhone and
+   Safari keep their own easy-to-read picker. */
+html body select:not([multiple]):not([size]) {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 46px;
+  padding: 10px 50px 10px 16px;
+  border: 1.5px solid #d8c6ac;
+  border-radius: 16px;
+  background-color: #fffdf8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='13' fill='%23f1e4d6'/%3E%3Cpath d='m8.5 11 4.5 4.5 4.5-4.5' fill='none' stroke='%238a5a43' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 26px 26px;
+  color: #3b2c24;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+html body select:not([multiple]):not([size]):hover {
+  border-color: #b99d82;
+  background-color: #fff;
+}
+
+html body select:not([multiple]):not([size]):focus-visible {
+  outline: 3px solid rgba(138, 90, 67, .45);
+  outline-offset: 2px;
+  border-color: #8a5a43;
+}
+
+html body select:not([multiple]):not([size]):disabled {
+  cursor: not-allowed;
+  color: #8b7a6f;
+  background-color: #f4ede4;
+}
+
+/* The small page picker above the Site pages preview stays compact */
+html body .site-preview-controls select:not([multiple]):not([size]) {
+  min-height: 38px;
+  padding-block: 6px;
+}
+
+/* The open list, where the browser supports styling it. Only on the public pages,
+   where each box grows to fit its words; the Writing Room keeps the normal list so
+   long choices are never cut off. */
+@supports (appearance: base-select) {
+  body[data-page] select:not([multiple]):not([size]),
+  body[data-page] ::picker(select) {
+    appearance: base-select;
+  }
+
+  body[data-page] select:not([multiple]):not([size]) {
+    width: auto;
+    min-width: 200px;
+    max-width: 100%;
+  }
+
+  body[data-page] select:not([multiple]):not([size])::picker-icon {
+    display: none;
+  }
+
+  body[data-page] ::picker(select) {
+    margin-block: 6px;
+    padding: 6px;
+    border: 1.5px solid #d8c6ac;
+    border-radius: 16px;
+    background: #fffdf8;
+    color: #3b2c24;
+    box-shadow: 0 18px 34px -18px rgba(60, 40, 30, .45);
+  }
+
+  body[data-page] select option {
+    gap: 10px;
+    min-height: 40px;
+    padding: 9px 14px;
+    border-radius: 11px;
+    color: #3b2c24;
+    font-size: 1rem;
+    white-space: normal;
+  }
+
+  body[data-page] select option:hover,
+  body[data-page] select option:focus-visible {
+    background: #f1e4d6;
+    outline: none;
+  }
+
+  body[data-page] select option:checked {
+    background: #8a5a43;
+    color: #fff;
+  }
+
+  body[data-page] select option::checkmark {
+    content: "\2713";
+    font-size: .9em;
+  }
+}
+
+/* Windows high contrast and similar: hand everything back to the system */
+@media (forced-colors: active) {
+  html body select:not([multiple]):not([size]) {
+    appearance: auto;
+    background-image: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body select:not([multiple]):not([size]) { transition: none; }
+}

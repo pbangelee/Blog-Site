@@ -1,0 +1,31 @@
+/* A little meadow along the very bottom of the footer, so the page ends in a field */
+html body[data-page] .site-footer:has(.footer-field) {
+  padding-top: 26px;
+  padding-bottom: 0;
+}
+
+/* A snugger footer all round */
+html body[data-page] .site-footer .footer-top { padding-bottom: 4px; border-bottom: 0; }
+html body[data-page] .site-footer .brand .brand-logo { width: 112px; }
+html body[data-page] .site-footer .footer-bottom { display: none; }
+
+.site-footer .footer-field {
+  display: block;
+  width: 100%;
+  height: clamp(84px, 8vw, 124px);
+  margin: 4px 0 0;
+  object-fit: cover;
+  object-position: center bottom;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Phones: a smaller, snugger footer */
+@media (max-width: 640px) {
+  html body[data-page] .site-footer:has(.footer-field) { padding-top: 26px; }
+  html body[data-page] .site-footer .footer-top { gap: 12px; }
+  html body[data-page] .site-footer .brand .brand-logo { width: 104px; }
+  html body[data-page] .site-footer .footer-top .hand { font-size: 1.2rem; }
+  html body[data-page] .site-footer .footer-top nav a { font-size: .85rem; }
+  .site-footer .footer-field { height: 84px; margin-top: 6px; }
+}

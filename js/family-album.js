@@ -43,11 +43,15 @@ window.JournalFamilyAlbum=(()=>{
         <ul class="arches">${arches}</ul>${unavailable?'<p>Family photos are temporarily unavailable.</p>':''}
       </section>
       <section class="container about-signoff">
-        <div class="signoff-envelope" aria-hidden="true"><span class="env-seal">♥</span></div>
+        <svg class="signoff-path" viewBox="0 0 240 52" width="240" height="52" aria-hidden="true" focusable="false">
+          <path class="signoff-trail" d="M12 40 C54 8 96 46 128 24 S194 12 226 28"/>
+          <circle cx="12" cy="40" r="5.5" fill="#a9b994"/>
+          <path d="M226 30 l-7-13.5 a7.6 7.6 0 1 1 14 0z" fill="#a24d36"/><circle cx="226" cy="12.5" r="2.7" fill="#fbe7dd"/>
+        </svg>
         <div class="signoff-copy">
           <span class="about-hand">Along the way, together.</span>
           <p data-site-copy="about_closing">${esc(config.familyClosing)}</p>
-          <a class="btn" href="chapters/">Continue to the journey <span aria-hidden="true">↗</span></a>
+          <a class="signoff-button" href="chapters/">Continue to the journey <span class="signoff-arrow" aria-hidden="true">→</span></a>
         </div>
       </section>
     </div>
