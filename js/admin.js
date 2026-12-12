@@ -192,7 +192,7 @@
   $('#share-preview').onclick=()=>guard(async()=>goStep(2));
   $('#success-done').onclick=()=>{$('#editor-panel').classList.remove('just-published');$('#back-to-letters').click();};
   $('#logout').onclick=()=>guard(async()=>{if(!leave()||(siteText.dirty()&&!confirm('Sign out without saving your site text changes?')))return;await O.flush();const {error}=await db.auth.signOut();if(error)throw error;dirty=false;lock();message('Signed out.');});
-  $('.writer-navigation').onclick=e=>{const b=e.target.closest('[data-section]');if(!b||busy)return;guard(async()=>{if(view==='editor'&&!await leaveEditor())return;await O.flush();if(view==='site'&&b.dataset.section!=='site'&&siteText.dirty()&&!confirm('Leave Site pages without saving your word changes?'))return;switchSection(b.dataset.section);message('');if(view==='site'){if(matchMedia('(min-width: 1100px)').matches)window.JournalSitePreview.open();await Promise.all([siteText.load(db),sitePhotos.load(db)]);}});};
+  $('.writer-navigation').onclick=e=>{const b=e.target.closest('[data-section]');if(!b||busy)return;guard(async()=>{if(view==='editor'&&!await leaveEditor())return;await O.flush();if(view==='site'&&b.dataset.section!=='site'&&siteText.dirty()&&!confirm('Leave Site pages without saving your page changes?'))return;switchSection(b.dataset.section);message('');if(view==='site'){if(matchMedia('(min-width: 1100px)').matches)window.JournalSitePreview.open();await Promise.all([siteText.load(db),sitePhotos.load(db)]);}});};
   /* Site pages: one tab per public page, each holding that page's words and photos. */
   const siteTabs=[...document.querySelectorAll('[data-site-page-tab]')];
   function showSitePage(tab,{focus=false}={}){siteTabs.forEach(t=>{const on=t===tab;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;$('#'+t.getAttribute('aria-controls')).hidden=!on;});if(focus)tab.focus();window.JournalSitePreview.show(tab.dataset.sitePageTab);}
@@ -326,7 +326,7 @@
 
   async function init(){if(!B.configured){lock();message('Connect your Supabase project before signing in.');return;}try{db=B.connect();db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')lock();});await authorize();}catch(e){lock();message(e.message,true);}}
   document.addEventListener('click',e=>{document.querySelectorAll('details.more-menu[open],details.block-menu[open]').forEach(d=>{if(!d.contains(e.target))d.removeAttribute('open');});});
-  siteText.bind(guard, () => db);
+  siteText.bind(guard, () => db, () => published);
   sitePhotos.bind(guard, () => db, compress);
   init();
 })();

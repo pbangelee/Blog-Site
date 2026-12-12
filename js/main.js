@@ -14,6 +14,7 @@ const publicPhotos = window.JournalBackend?.configured ? window.JournalSitePhoto
   Boolean(sitePreview)
 ) : undefined;
 let siteCopyValues;
+let siteCopyReady = !window.JournalBackend?.configured;
 let focusFamilyPhoto;
 let highlightedText;
 let albumGroups = publicPhotos ? [] : window.JournalFamilyPhotos?.groups(new Map()) || [];
@@ -22,12 +23,15 @@ const applySiteCopy = sitePreview ? siteCopy.forPreview() : siteCopy?.apply;
 
 function updateSitePreview() {
   if (!sitePreview) {
+    if (siteCopyReady) renderHomeFeatures(siteCopyValues);
     if (siteCopyValues) applySiteCopy(siteCopyValues);
     return;
   }
   const draft = sitePreview.draft(window);
   if (!draft) return;
-  applySiteCopy(new Map([...(siteCopyValues || []), ...draft.text]));
+  const copy = new Map([...(siteCopyValues || []), ...draft.text]);
+  if (siteCopyReady) renderHomeFeatures(copy);
+  applySiteCopy(copy);
   publicPhotos?.setPreview(draft.photos);
   const nextHighlight = draft.activeText
     ? document.querySelector(`[data-site-copy="${CSS.escape(draft.activeText)}"]`)
@@ -154,34 +158,51 @@ function homeFamilyMarkup() {
     .map(group => ({ id: group.id, label: group.title, n: group.photos.length, photo: group.photos.find(photo => photo.id === lineCovers[group.id]) || group.photos[0] }))
     .slice(0, 4);
   const lineTilt = [-5, 2.5, 6, -3];
-  const arrow = '';
   const familyImage = (p, sizes) => `<img data-site-photo="${attr(p.id)}"${p.thumb?` src="${attr(p.thumb)}" srcset="${attr(p.thumb)} ${p.smallWidth}w, ${attr(p.src)} ${p.largeWidth}w" sizes="${sizes}"`:''} width="${p.width}" height="${p.height}" alt="${attr(p.alt)}" loading="lazy" decoding="async">`;
-  return lineItems.length?`<section class="container home-family-preview" aria-labelledby="home-family-title"><div class="home-family-copy"><p class="eyebrow">The people along the way</p><h2 id="home-family-title" data-site-copy="home_family_heading">A little more <br>about <em>us.</em></h2><p>Meet our family, one photograph at a time.</p><a class="family-album-link" href="about.html#our-family">Open our family album ${arrow}</a></div><div class="home-family-stack clothesline-wrap"><div class="clothesline" style="--count:${lineItems.length}"><svg class="clothesline-string" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M-4 6 Q300 64 604 6"/></svg><ul class="clothesline-photos" aria-label="Family photographs">${lineItems.map((it,i)=>{const t=(i+.5)/lineItems.length,drop=Math.round(6+116*t*(1-t));return `<li style="--i:${i};--r:${lineTilt[i%lineTilt.length]}deg;--drop:${drop}px"><a class="line-photo" href="about.html?group=${attr(it.id)}#our-family" aria-label="${attr(it.label)}, ${it.n} ${it.n===1?'photograph':'photographs'}. Open in the family album."><span class="line-pin" aria-hidden="true"></span><span class="line-photo-img">${familyImage(it.photo,'(max-width:760px) 30vw, 200px')}</span><span class="line-caption"><span class="line-name">${attr(it.label)}</span><span class="line-count">${it.n} ${it.n===1?'photo':'photos'}</span></span></a></li>`;}).join('')}</ul></div><p class="clothesline-hint" aria-hidden="true">tap a photo to open it</p></div></section>`:'';
+  return lineItems.length?`<section class="container home-family-preview" aria-labelledby="home-family-title"><div class="home-family-copy"><p class="eyebrow" data-site-copy="home_family_eyebrow">The people along the way</p><h2 id="home-family-title" data-site-copy="home_family_heading">A little more <br>about <em>us.</em></h2><p data-site-copy="home_family_intro">Meet our family, one photograph at a time.</p><a class="family-album-link" href="about.html#our-family" data-site-copy="home_family_link">Open our family album</a></div><div class="home-family-stack clothesline-wrap"><div class="clothesline" style="--count:${lineItems.length}"><svg class="clothesline-string" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M-4 6 Q300 64 604 6"/></svg><ul class="clothesline-photos" aria-label="Family photographs">${lineItems.map((it,i)=>{const t=(i+.5)/lineItems.length,drop=Math.round(6+116*t*(1-t));return `<li style="--i:${i};--r:${lineTilt[i%lineTilt.length]}deg;--drop:${drop}px"><a class="line-photo" href="about.html?group=${attr(it.id)}#our-family" aria-label="${attr(it.label)}, ${it.n} ${it.n===1?'photograph':'photographs'}. Open in the family album."><span class="line-pin" aria-hidden="true"></span><span class="line-photo-img">${familyImage(it.photo,'(max-width:760px) 30vw, 200px')}</span><span class="line-caption"><span class="line-name">${attr(it.label)}</span><span class="line-count">${it.n} ${it.n===1?'photo':'photos'}</span></span></a></li>`;}).join('')}</ul></div><p class="clothesline-hint" aria-hidden="true" data-site-copy="home_family_hint">tap a photo to open it</p></div></section>`:'';
+}
+
+function renderHomeFeatures(values) {
+  const tags = document.getElementById('home-featured-tags');
+  const shelf = document.getElementById('home-featured-photos');
+  const features = window.JournalHomeFeatures;
+  if (!tags || !shelf || !features) return;
+
+  const tagSetting = values?.get('home_featured_tags') || '';
+  if (tags.dataset.setting !== tagSetting) {
+    const candidates = Journey.themes.filter(id => newestFirst.some(entry => (entry.themes || []).includes(id)));
+    const usedThemes = features.choose('home_featured_tags', tagSetting, candidates, id => id);
+    tags.innerHTML = usedThemes.length?`<section class="journal-theme-explorer" aria-labelledby="home-themes-title"><div class="container"><div class="journal-theme-intro"><p class="eyebrow">What we’re learning</p><h2 id="home-themes-title" data-site-copy="home_tags_heading">What we’re learning along the way</h2><p data-site-copy="home_tags_intro">Explore by themes.</p></div><div class="journal-theme-links">${usedThemes.map(t=>{const count=newestFirst.filter(e=>(e.themes||[]).includes(t)).length;return `<a href="entries.html?theme=${encodeURIComponent(t)}" style="--theme-color:${Journey.themeColor(t)}">${themeDrawing(t)}<span class="journal-theme-name">${attr(Journey.themeName(t))}</span><span class="journal-theme-count"><span class="theme-count-number" data-count="${count}" aria-hidden="true">${count}</span><span class="sr-only">${count}</span> <span class="theme-count-label">${count===1?'story':'stories'}</span></span></a>`;}).join('')}</div></div></section>`:'';
+    tags.dataset.setting = tagSetting;
+  }
+
+  const photoSetting = values?.get('home_featured_photos') || '';
+  if (shelf.dataset.setting !== photoSetting) {
+    const real = features.choose('home_featured_photos', photoSetting, allPhotos().reverse(), photo => photo.path);
+    shelf.innerHTML = real.length?`<section class="container journal-photo-shelf" aria-labelledby="home-photos-title"><div class="section-heading"><div><p class="eyebrow" data-site-copy="home_photos_eyebrow">Little glimpses</p><h2 id="home-photos-title" data-site-copy="home_photos_heading">Life between the lines.</h2></div><a class="journal-text-link" href="gallery.html" data-site-copy="home_photos_link">All photographs</a></div><div class="life-strip" data-strip><div class="life-track" data-track tabindex="0" role="region" aria-label="Photographs from the journal. Scroll sideways to see more.">${real.map((p,i)=>{const t=p.entry?.titleText||p.entry?.title||'From the journal';return `<a class="life-card" style="--r:${[-1.6,1.2,-.8,1.8,-1.2,.9][i%6]}deg" href="${p.entry?.id?`entry.html?id=${encodeURIComponent(p.entry.id)}`:`gallery.html?photo=${encodeURIComponent(p.id)}`}" aria-label="Read journal entry: ${attr(t)}"><span class="life-photo">${img(p)}</span><span class="life-caption"><span class="life-title"><span data-site-copy="home_photos_story_link">Read the story</span> <span aria-hidden="true">↗</span></span></span></a>`;}).join('')}</div><div class="life-controls" data-controls><span class="life-hint" data-site-copy="home_photos_hint">Drag or swipe</span><div class="life-progress" aria-hidden="true"><span data-progress></span></div><div class="life-arrows"><button type="button" class="life-arrow" data-dir="-1" aria-label="Previous photographs"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button><button type="button" class="life-arrow" data-dir="1" aria-label="Next photographs"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></div></div></div></section>`:'';
+    shelf.dataset.setting = photoSetting;
+  }
 }
 
 /* ---------- page renderers ---------- */
 const pages = {
   home() {
-    const usedThemes=Journey.themes.filter(id=>newestFirst.some(e=>(e.themes||[]).includes(id)));
-    const real=allPhotos().slice(-12).reverse();
-    const arrow='';
     const heroBase=config.heroPhoto||'images/hero/home';
     const opening=`<section class="home-opening"${config.welcomePhoto?' data-photo':''} aria-labelledby="home-title">
       ${config.welcomePhoto?`<img class="home-opening-photo" data-site-photo="home" src="${attr(heroBase)}-1600.webp" srcset="${attr(heroBase)}-900.webp 900w, ${attr(heroBase)}-1600.webp 1600w, ${attr(heroBase)}-2560.webp 2560w" sizes="100vw" width="2560" height="1707" alt="${attr(config.welcomePhotoAlt||'')}" fetchpriority="high" decoding="async">`:''}
       <h1 id="home-title" data-site-copy="home_title"><picture><source media="(max-width: 760px)" srcset="images/brand/logo-stacked.svg"><img src="images/brand/logo-horizontal.svg" alt="Along the Way" width="1806" height="476"></picture></h1>
       <div class="home-opening-copy">
         <p class="home-opening-intro" data-site-copy="home_intro">${attr(config.welcomeIntro || 'A journey of faith, family, and service.')}</p>
-        <a class="home-opening-link" href="#stories">Explore the journal <span aria-hidden="true">↓</span></a>
+        <a class="home-opening-link" href="#stories"><span data-site-copy="home_opening_link">Explore the journal</span> <span aria-hidden="true">↓</span></a>
       </div>
     </section>`;
 
     const today=new Date();
     const current=Journey.periodFor(`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`);
-    const journey=visiblePeriods.length?`<section class="journal-journey-band" aria-labelledby="home-journey-title"><div class="container"><div class="section-heading"><div><p class="eyebrow">One journey, many moments</p><h2 id="home-journey-title" data-site-copy="home_journey_heading">The journey so far<span class="hand">…and still becoming.</span></h2></div><a class="journal-text-link" href="chapters.html">Browse by year</a></div><ol class="journal-journey-list">${visiblePeriods.map((p,i)=>{const list=newestFirst.filter(e=>Journey.inPeriod(e,p.id));const photo=list.map(e=>J.photos[e.cover]).find(ph=>ph&&!ph.sample);return `<li><a href="entries.html?year=${encodeURIComponent(p.id)}&sort=oldest"${current?.id===p.id?' class="is-current"':''}><span class="journey-step" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><span class="journey-step-copy">${photo?img(photo,'journey-stop-photo'):''}<span class="journey-step-title">${attr(p.title)}</span><span class="journey-step-description">${attr(p.description||'Explore this part of the journey.')}</span>${list.length?`<span class="journey-entry-count"><b>${list.length}</b> ${list.length===1?'entry':'entries'}</span>`:''}${current?.id===p.id?'<span class="journey-now">We’re here</span>':''}</span><span class="journey-step-arrow" aria-hidden="true">↗</span></a></li>`;}).join('')}</ol></div></section>`:'';
-    const themeExplorer=usedThemes.length?`<section class="journal-theme-explorer" aria-labelledby="home-themes-title"><div class="container"><div class="journal-theme-intro"><p class="eyebrow">What we’re learning</p><h2 id="home-themes-title">What we’re learning along the way</h2><p>Explore by themes.</p></div><div class="journal-theme-links">${usedThemes.map(t=>{const count=newestFirst.filter(e=>(e.themes||[]).includes(t)).length;return `<a href="entries.html?theme=${encodeURIComponent(t)}" style="--theme-color:${Journey.themeColor(t)}">${themeDrawing(t)}<span class="journal-theme-name">${attr(Journey.themeName(t))}</span><span class="journal-theme-count"><span class="theme-count-number" data-count="${count}" aria-hidden="true">${count}</span><span class="sr-only">${count}</span> <span class="theme-count-label">${count===1?'story':'stories'}</span></span></a>`;}).join('')}</div></div></section>`:'';
-    const content=`<section class="container home-latest" id="stories" aria-labelledby="home-stories-title"><div class="section-heading"><div><p class="eyebrow">The journal</p><h2 id="home-stories-title">${newestFirst.length?'Latest entries':'The journal'}</h2></div>${newestFirst.length?'<a class="journal-text-link" href="entries.html">All entries</a>':''}</div><div class="journal-story-grid" id="home-entry-list"></div></section>
-    ${themeExplorer}${journey}<div id="home-family-album">${homeFamilyMarkup()}</div>
-    ${real.length?`<section class="container journal-photo-shelf" aria-labelledby="home-photos-title"><div class="section-heading"><div><p class="eyebrow">Little glimpses</p><h2 id="home-photos-title">Life between the lines.</h2></div><a class="journal-text-link" href="gallery.html">All photographs ${arrow}</a></div><div class="life-strip" data-strip><div class="life-track" data-track tabindex="0" role="region" aria-label="Photographs from the journal. Scroll sideways to see more.">${real.map((p,i)=>{const t=p.entry?.titleText||p.entry?.title||'From the journal';const d=p.entry?.date?new Date(p.entry.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';return `<a class="life-card" style="--r:${[-1.6,1.2,-.8,1.8,-1.2,.9][i%6]}deg" href="${p.entry?.id?`entry.html?id=${encodeURIComponent(p.entry.id)}`:`gallery.html?photo=${encodeURIComponent(p.id)}`}" aria-label="Read journal entry: ${attr(t)}"><span class="life-photo">${img(p)}</span><span class="life-caption"><span class="life-title">Read the story ↗</span></span></a>`;}).join('')}</div><div class="life-controls" data-controls><span class="life-hint">Drag or swipe</span><div class="life-progress" aria-hidden="true"><span data-progress></span></div><div class="life-arrows"><button type="button" class="life-arrow" data-dir="-1" aria-label="Previous photographs"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button><button type="button" class="life-arrow" data-dir="1" aria-label="Next photographs"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></div></div></div></section>`:''}
+    const journey=visiblePeriods.length?`<section class="journal-journey-band" aria-labelledby="home-journey-title"><div class="container"><div class="section-heading"><div><p class="eyebrow">One journey, many moments</p><h2 id="home-journey-title" data-site-copy="home_journey_heading">The journey so far<span class="hand">…and still becoming.</span></h2></div><a class="journal-text-link" href="chapters.html" data-site-copy="home_journey_link">Browse by year</a></div><ol class="journal-journey-list">${visiblePeriods.map((p,i)=>{const list=newestFirst.filter(e=>Journey.inPeriod(e,p.id));const photo=list.map(e=>J.photos[e.cover]).find(ph=>ph&&!ph.sample);return `<li><a href="entries.html?year=${encodeURIComponent(p.id)}&sort=oldest"${current?.id===p.id?' class="is-current"':''}><span class="journey-step" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><span class="journey-step-copy">${photo?img(photo,'journey-stop-photo'):''}<span class="journey-step-title">${attr(p.title)}</span><span class="journey-step-description">${attr(p.description||'Explore this part of the journey.')}</span>${list.length?`<span class="journey-entry-count"><b>${list.length}</b> ${list.length===1?'entry':'entries'}</span>`:''}${current?.id===p.id?'<span class="journey-now">We’re here</span>':''}</span><span class="journey-step-arrow" aria-hidden="true">↗</span></a></li>`;}).join('')}</ol></div></section>`:'';
+    const content=`<section class="container home-latest" id="stories" aria-labelledby="home-stories-title"><div class="section-heading"><div><p class="eyebrow">The journal</p><h2 id="home-stories-title" data-site-copy="${newestFirst.length?'home_journal_heading':'home_journal_empty_heading'}">${newestFirst.length?'Latest entries':'The journal'}</h2></div>${newestFirst.length?'<a class="journal-text-link" href="entries.html" data-site-copy="home_journal_link">All entries</a>':''}</div><div class="journal-story-grid" id="home-entry-list"></div></section>
+    <div id="home-featured-tags"></div>${journey}<div id="home-family-album">${homeFamilyMarkup()}</div>
+    <div id="home-featured-photos"></div>
     `;
     // Keep the opening node in place when published stories arrive. The title,
     // photos, and keyboard focus must not restart after a fetch.
@@ -195,10 +216,10 @@ const pages = {
       const photo=J.photos[e.cover],hasPhoto=photo&&!photo.sample;
       return `<article class="journal-story ${index===0?'journal-story-featured':'journal-story-small'} ${hasPhoto?'':'journal-story-text'}"><a class="journal-story-image" href="${entryUrl(e)}" tabindex="-1" aria-hidden="true">${hasPhoto?img(photo):`<span class="journal-paper-cover"><span>Along the Way</span><span>${attr(Journey.forEntry(e)?.title||'From the journal')}</span></span>`}${index===0?'<span class="journal-latest-label">Latest entry</span>':''}</a><div class="journal-story-copy"><p class="meta"><time datetime="${attr(e.date)}">${fmtDate(e.date)}</time>${Journey.forEntry(e)?` <span aria-hidden="true">·</span> ${attr(Journey.forEntry(e).title)}`:''}</p><h3><a href="${entryUrl(e)}">${e.title}</a></h3><p class="journal-story-excerpt">${e.excerpt||''}</p><a class="journal-text-link" href="${entryUrl(e)}">Continue reading <span aria-hidden="true">→</span><span class="sr-only">: ${e.title}</span></a></div></article>`;
     }
-    $('#home-entry-list').innerHTML=newestFirst.slice(0,3).map(storyCard).join('')||`<p class="home-journal-status" role="status">${fetching?'Loading entries…':'Our first entries will appear here when we share them.'}</p>`;
+    $('#home-entry-list').innerHTML=newestFirst.slice(0,3).map(storyCard).join('')||`<p class="home-journal-status" role="status"${fetching?'':' data-site-copy="home_journal_empty"'}>${fetching?'Loading entries…':'Our first entries will appear here when we share them.'}</p>`;
     if(newestFirst.length>1){
       const card=document.createElement('aside');card.className='surprise-card';
-      card.innerHTML=`<div class="surprise-copy"><p class="surprise-kicker">Not sure where to start?</p><p class="surprise-text">Let the journal choose for you. One story, picked at random.</p></div><a class="surprise-btn" href="entries.html"><span class="surprise-dice" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="8.6" cy="8.6" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.4" cy="8.6" r="1.05" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.05" fill="currentColor" stroke="none"/><circle cx="8.6" cy="15.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.4" r="1.05" fill="currentColor" stroke="none"/></svg></span><span class="surprise-label">Read a random entry</span></a>`;
+      card.innerHTML=`<div class="surprise-copy"><p class="surprise-kicker" data-site-copy="home_random_heading">Not sure where to start?</p><p class="surprise-text" data-site-copy="home_random_intro">Let the journal choose for you. One story, picked at random.</p></div><a class="surprise-btn" href="entries.html"><span class="surprise-dice" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="8.6" cy="8.6" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.4" cy="8.6" r="1.05" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.05" fill="currentColor" stroke="none"/><circle cx="8.6" cy="15.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.4" r="1.05" fill="currentColor" stroke="none"/></svg></span><span class="surprise-label" data-site-copy="home_random_link">Read a random entry</span></a>`;
       const btn=card.querySelector('.surprise-btn');
       const pick=()=>{btn.href=entryUrl(newestFirst[Math.floor(Math.random()*newestFirst.length)]);};
       pick();['focus','mouseenter','touchstart'].forEach(ev=>btn.addEventListener(ev,pick,{passive:true}));
@@ -338,9 +359,12 @@ if (siteCopy && window.JournalBackend?.configured) {
     .then(() => siteCopy.read(window.JournalBackend.connect()))
     .then(values => {
       siteCopyValues = values;
-      updateSitePreview();
     })
-    .catch(() => { /* The built-in text stays visible if overrides cannot be loaded. */ });
+    .catch(() => { /* The built-in text stays visible if overrides cannot be loaded. */ })
+    .finally(() => {
+      siteCopyReady = true;
+      updateSitePreview();
+    });
 }
 if(window.JournalBackend?.configured&&!['about','story'].includes(document.body.dataset.page)){
   const page=document.body.dataset.page;

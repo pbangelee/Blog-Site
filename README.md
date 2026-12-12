@@ -92,3 +92,5 @@ To edit the existing family album photographs in the same panel, run `backend/up
 Choose **Preview site** in **Site text** or **Site photos**. The private preview follows the field or photo you edit and offers phone and desktop views. Draft text and selected photo files stay in the current browser tab until you save them.
 
 To add or remove photos, run `backend/upgrade-family-album.sql` after the earlier photo upgrades. In **Site pages → About Us → Family album**, expand a group and choose **Add photo** or **Remove from album**. Removed photos can be put back from the same group.
+
+On **Site pages → Home**, set featured tags and the photo strip to show automatically, choose which items appear, or hide the section. Cover wording, small headings, descriptions, and link labels are under **Words**. Run `backend/upgrade-homepage-features.sql` before saving these new fields on an existing database.

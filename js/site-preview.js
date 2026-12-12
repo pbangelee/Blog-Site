@@ -57,6 +57,10 @@ window.JournalSitePreview = (() => {
   function targetFor(input) {
     const slot = input.closest('[data-photo-slot]')?.dataset.photoSlot;
     if (slot) return { type: 'photo', key: slot, page: slot === 'home' ? 'Home' : 'About Us' };
+    const selection = input.closest('[data-home-selection]')?.dataset.homeSelection;
+    if (selection) {
+      return { type: 'text', key: selection === 'home_featured_tags' ? 'home_tags_heading' : 'home_photos_heading', page: 'Home' };
+    }
     if (!input.closest('[data-text-area]')) return null;
     const field = window.JournalSiteCopy.fields[input.name];
     return field && { type: 'text', key: input.name, page: field.page };

@@ -2,6 +2,8 @@
    one save bar publishes every changed field at once. */
 window.JournalSiteTextEditor = (() => {
   const copy = window.JournalSiteCopy;
+  const features = window.JournalHomeFeatureEditor;
+  let publishedEntries;
   const form = document.querySelector('#site-text-form');
   const status = document.querySelector('#site-text-status');
   const retry = document.querySelector('#retry-site-text');
@@ -18,6 +20,7 @@ window.JournalSiteTextEditor = (() => {
 
   function draw(values) {
     clearFields();
+    const sections = new Map();
     for (const [key, field] of Object.entries(copy.fields)) {
       const area = areaFor(field.page);
       if (!area) continue;
@@ -55,7 +58,20 @@ window.JournalSiteTextEditor = (() => {
       foot.append(note, restore, count);
 
       wrap.append(label, input, foot);
-      area.append(wrap);
+      if (field.section) {
+        if (!sections.has(field.section)) {
+          const section = document.createElement('fieldset');
+          section.className = 'home-word-group';
+          const title = document.createElement('legend');
+          title.textContent = field.section;
+          section.append(title);
+          area.append(section);
+          sections.set(field.section, section);
+        }
+        sections.get(field.section).append(wrap);
+      } else {
+        area.append(wrap);
+      }
       inputs.set(key, { input, wrap, note, restore, count });
       input.addEventListener('input', () => { markField(key); updateBar(); });
       if (input.tagName === 'INPUT') {
@@ -64,6 +80,10 @@ window.JournalSiteTextEditor = (() => {
       }
       markField(key);
     }
+    features?.draw(values, publishedEntries?.() || [], () => {
+      updateBar();
+      window.JournalSitePreview?.refresh();
+    });
     form.hidden = false;
     bar.hidden = false;
     updateBar();
@@ -90,6 +110,9 @@ window.JournalSiteTextEditor = (() => {
       const after = input.value.trim() || fallback;
       if (after !== savedValue(key)) changed.set(key, after === fallback ? '' : after);
     }
+    for (const [key, value] of features?.values() || []) {
+      if (value !== (baseline.get(key) || '')) changed.set(key, value);
+    }
     return changed;
   }
 
@@ -100,16 +123,17 @@ window.JournalSiteTextEditor = (() => {
     discardButton.hidden = pending === 0 || saving;
     summary.textContent = message || (pending
       ? `${pending} ${pending === 1 ? 'change' : 'changes'} not saved yet`
-      : 'All words are saved.');
+      : 'All page changes are saved.');
     // Each page tab shows a dot when it holds unsaved words.
     document.querySelectorAll('[data-site-page-tab]').forEach(tab => {
       const page = tab.dataset.sitePageTab;
-      const has = [...changes().keys()].some(key => copy.fields[key].page === page);
+      const has = [...changes().keys()].some(key => (copy.fields[key]?.page || 'Home') === page);
       tab.classList.toggle('has-changes', has);
     });
   }
 
   function clearFields() {
+    document.querySelectorAll('.home-word-group').forEach(section => section.remove());
     for (const { wrap } of inputs.values()) wrap.remove();
     inputs.clear();
   }
@@ -117,6 +141,7 @@ window.JournalSiteTextEditor = (() => {
   function reset() {
     baseline = undefined;
     clearFields();
+    features?.reset();
     form.hidden = true;
     bar.hidden = true;
     retry.hidden = true;
@@ -125,7 +150,7 @@ window.JournalSiteTextEditor = (() => {
   }
 
   function previewValues() {
-    return new Map([...inputs].map(([key, { input }]) => [key, input.value.trim()]));
+    return new Map([...inputs].map(([key, { input }]) => [key, input.value.trim()]).concat([...(features?.values() || [])]));
   }
 
   async function load(db) {
@@ -145,10 +170,11 @@ window.JournalSiteTextEditor = (() => {
     }
   }
 
-  function bind(guard, connection) {
+  function bind(guard, connection, getPublishedEntries) {
+    publishedEntries = getPublishedEntries;
     retry.onclick = () => guard(() => load(connection()));
     discardButton.onclick = () => {
-      if (!confirm('Discard your unsaved word changes?')) return;
+      if (!confirm('Discard your unsaved page changes?')) return;
       draw(baseline);
       window.JournalSitePreview?.refresh();
     };
@@ -163,7 +189,8 @@ window.JournalSiteTextEditor = (() => {
           await copy.save(connection(), updates);
           for (const [key, value] of updates) {
             baseline.set(key, value);
-            inputs.get(key).input.value = value || copy.fields[key].fallback;
+            const field = inputs.get(key);
+            if (field) field.input.value = value || copy.fields[key].fallback;
           }
           inputs.forEach((_, key) => markField(key));
           saving = false;
