@@ -42,7 +42,8 @@ body[data-page="home"]:has(.home-opening[data-photo]) .site-header .brand:focus-
 
 body[data-page="home"]:has(.home-opening[data-photo]) .site-header :is(.menu-toggle, .site-nav a) {
   color: color-mix(in srgb, var(--ink) calc(var(--hdr-t, 0) * 100%), var(--cream));
-  text-shadow: 0 1px 12px rgb(22 28 43 / 45%);
+  /* The shadow helps over the photo and fades out once the bar turns cream. */
+  text-shadow: 0 1px 8px rgb(22 28 43 / calc(28% * (1 - var(--hdr-t, 0))));
 }
 
 body[data-page="home"]:has(.home-opening[data-photo]) .site-header .menu-toggle {

@@ -268,3 +268,21 @@ body.guided-room{--paper:#f8f5f0;--card:#fffdfa;--ink:#493a32;--ink-soft:#796b61
 .organization-intro h1{font-size:clamp(1.65rem,4.5vw,2rem);font-weight:600;letter-spacing:-.02em;margin-bottom:.25em}
 .organization-intro p{font-size:1rem;margin:0}
 .organization-intro .room-eyebrow{margin-bottom:12px}
+
+/* Themes as little paper gift tags: tilted, hole-punched, handwritten counts. */
+#theme-settings-list{display:flex;flex-wrap:wrap;align-items:center;gap:20px 18px;margin-top:24px}
+.gift-tag{position:relative;display:inline-flex;align-items:center;gap:12px;min-height:52px;max-width:100%;padding:10px 12px 10px 36px;border:0;border-radius:0 12px 12px 0;clip-path:polygon(18px 0,100% 0,100% 100%,18px 100%,0 50%);font:inherit;text-align:left;cursor:pointer;transform:rotate(-1.6deg);transition:transform .3s cubic-bezier(.3,1.5,.5,1),filter .2s}
+.gift-tag:nth-child(even){transform:rotate(1.4deg)}
+.gift-tag:nth-child(3n){transform:rotate(-.8deg)}
+.gift-tag-hole{position:absolute;left:16px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--paper,#f9f5ee);box-shadow:inset 0 0 0 1.5px #0000001f}
+.gift-tag-name{font:400 1.08rem/1.2 'Bodoni Moda',Georgia,serif;overflow-wrap:anywhere}
+.gift-tag-count{font:1rem/1 'Nothing You Could Do',cursive;opacity:.82;white-space:nowrap}
+.gift-tag-pen{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background:#ffffff6e;font-size:.95rem;transition:background .2s}
+.gift-tag:focus-visible{outline:none;filter:drop-shadow(0 0 0 #0000) drop-shadow(0 0 4px #385a45)}
+@media(hover:hover){.gift-tag:hover{transform:rotate(0) translateY(-3px) scale(1.03)}.gift-tag:hover .gift-tag-pen{background:#ffffffc4}}
+.gift-tag:focus-visible{transform:rotate(0) translateY(-3px)}
+.gift-tag-new{min-height:52px;padding:10px 18px;border:1.5px dashed var(--line-strong,#c9ad97);border-radius:12px;background:transparent;color:var(--accent,#8a5a43);font:500 .85rem var(--sans);cursor:pointer;transition:background .2s,border-color .2s}
+@media(hover:hover){.gift-tag-new:hover{background:#ffffff90;border-style:solid}}
+#theme-settings-list .empty-panel .gift-tag-new{margin-top:12px}
+@media(max-width:540px){#theme-settings-list{gap:14px 10px}.gift-tag{padding:8px 10px 8px 32px;min-height:48px;gap:9px}.gift-tag-name{font-size:1rem;flex:0 0 auto;max-width:70%}.gift-tag-count{white-space:normal;font-size:.92rem}}
+@media(prefers-reduced-motion:reduce){.gift-tag,.gift-tag:nth-child(n){transition:none}}

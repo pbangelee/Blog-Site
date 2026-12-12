@@ -18,7 +18,13 @@ body[data-page] .site-nav a,
 .hero-subtitle,.hero-explore,.btn,.journal-text-link,.family-album-link{
   font-family:var(--label);
 }
-body[data-page] .site-nav a{font-weight:500;font-size:.7rem;letter-spacing:.2em}
+body[data-page] .site-nav a{font-weight:500;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase}
+
+/* ---------- One nav bar on every page (matches the homepage once its photo scrolls past) ---------- */
+body[data-page] .site-header,
+body[data-page] .site-header.is-scrolled{box-shadow:none;border-bottom:1px solid var(--line)}
+body[data-page] .site-header .header-inner,
+body[data-page] .site-header.is-scrolled .header-inner{min-height:68px;border-bottom:0}
 .eyebrow,.meta{font-weight:500}
 
 /* ---------- Buttons ---------- */
