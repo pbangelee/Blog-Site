@@ -4,11 +4,13 @@ window.JournalSitePreview = (() => {
   const frame = document.querySelector('#site-preview-frame');
   const stage = document.querySelector('#site-preview-stage');
   const pagePicker = document.querySelector('#site-preview-page');
+  const fieldBadge = document.querySelector('#site-preview-field');
   const layout = document.querySelector('#site-editor-layout');
   const toggles = [...layout.querySelectorAll('[data-toggle-site-preview]')];
   const pages = { Home: 'index.html', 'About Us': 'about.html', 'The Journey': 'chapters.html', Photos: 'gallery.html' };
   let page;
   let focus;
+  let activeText;
   let mode = 'phone';
   let queued = false;
   let tabPage = 'Home';
@@ -60,8 +62,16 @@ window.JournalSitePreview = (() => {
     return field && { type: 'text', key: input.name, page: field.page };
   }
 
+  function markText(target) {
+    activeText = target?.type === 'text' ? target.key : undefined;
+    const field = activeText && window.JournalSiteCopy.fields[activeText];
+    fieldBadge.hidden = !field;
+    fieldBadge.textContent = field ? field.label : '';
+  }
+
   function close() {
     panel.hidden = true;
+    markText(null);
     page = undefined;
     frame.removeAttribute('src');
     window.JournalSitePhotoEditor.releaseDraftFiles();
@@ -74,6 +84,7 @@ window.JournalSitePreview = (() => {
     panel.hidden = false;
     setToggles(true);
     focus = lastTarget?.page === tabPage ? lastTarget : null;
+    markText(focus);
     choose(tabPage === 'Footer' ? 'Home' : tabPage);
     resize();
   }
@@ -82,7 +93,9 @@ window.JournalSitePreview = (() => {
   function show(next) {
     tabPage = next;
     focus = null;
+    markText(null);
     if (!panel.hidden && next !== 'Footer') choose(next);
+    else refresh();
   }
 
   let opener;
@@ -104,6 +117,7 @@ window.JournalSitePreview = (() => {
     lastTarget = target;
     if (panel.hidden) return;
     focus = target;
+    markText(target);
     choose(target.page === 'Footer' ? page || 'Home' : target.page);
   });
   for (const event of ['input', 'change']) {
@@ -113,6 +127,7 @@ window.JournalSitePreview = (() => {
   }
   pagePicker.onchange = () => {
     focus = null;
+    markText(null);
     choose(pagePicker.value);
   };
   panel.querySelector('[data-close-site-preview]').onclick = () => {
@@ -140,7 +155,8 @@ window.JournalSitePreview = (() => {
     return {
       text: window.JournalSiteTextEditor.previewValues(),
       photos: window.JournalSitePhotoEditor.previewValues(),
-      focus
+      focus,
+      activeText
     };
   }
 
@@ -151,6 +167,7 @@ window.JournalSitePreview = (() => {
   function reloadAlbum(slot) {
     if (panel.hidden) return;
     focus = slot ? { type: 'photo', key: slot, page: 'About Us' } : null;
+    markText(null);
     page = undefined;
     choose('About Us');
   }

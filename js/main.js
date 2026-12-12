@@ -15,6 +15,7 @@ const publicPhotos = window.JournalBackend?.configured ? window.JournalSitePhoto
 ) : undefined;
 let siteCopyValues;
 let focusFamilyPhoto;
+let highlightedText;
 let albumGroups = publicPhotos ? [] : window.JournalFamilyPhotos?.groups(new Map()) || [];
 let albumUnavailable = false;
 const applySiteCopy = sitePreview ? siteCopy.forPreview() : siteCopy?.apply;
@@ -28,6 +29,14 @@ function updateSitePreview() {
   if (!draft) return;
   applySiteCopy(new Map([...(siteCopyValues || []), ...draft.text]));
   publicPhotos?.setPreview(draft.photos);
+  const nextHighlight = draft.activeText
+    ? document.querySelector(`[data-site-copy="${CSS.escape(draft.activeText)}"]`)
+    : null;
+  if (highlightedText !== nextHighlight) {
+    highlightedText?.removeAttribute('data-site-preview-active');
+    nextHighlight?.setAttribute('data-site-preview-active', '');
+    highlightedText = nextHighlight;
+  }
   const focus = draft.focus;
   if (!focus) return;
   if (focus.type === 'photo' && /^(family|album)-/.test(focus.key)) {
@@ -38,7 +47,9 @@ function updateSitePreview() {
   const attribute = focus.type === 'photo' ? 'site-photo' : 'site-copy';
   const target = document.querySelector(`[data-${attribute}="${CSS.escape(focus.key)}"]`);
   if (!target) return;
-  target.scrollIntoView({ block: 'center', behavior: 'instant' });
+  const bounds = target.getBoundingClientRect();
+  const inset = Math.max(83, (window.innerHeight - bounds.height) / 2);
+  window.scrollTo({ top: Math.max(0, window.scrollY + bounds.top - inset), behavior: 'instant' });
   sitePreview.focused(window, focus);
 }
 

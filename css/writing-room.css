@@ -620,3 +620,34 @@ body.guided-room{
 .photo-card [data-toggle-album-photo] {
   margin-top: 6px;
 }
+
+#site-preview-stage {
+  position: relative;
+}
+
+#site-preview-field {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  padding: 4px 10px;
+  border: 1px solid #dfad98;
+  border-radius: 99px;
+  background: #fff6ee;
+  box-shadow: 0 1px 4px #59372922;
+  color: #713d30;
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+#site-preview-field::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a85844;
+}

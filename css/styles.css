@@ -449,3 +449,11 @@ body[data-page]:not([data-page="admin"]) .family-scrapbook{--album-blue:#f4e1d4;
 .family-index button{color:#756052}.family-index button:hover{background:#f3e5d7}.family-index button[aria-pressed=true]{background:#ecd5c1;border-color:#cda98e;color:#70412f}.family-index button:focus-visible{outline-color:#9a4935}
 .family-tape{background:#dfc5a9b3}.family-margin-note,.family-book-end>.hand,.family-cover-copy>.family-cover-note,.family-section-number,.family-note summary{color:#8a5c45}.family-note summary{border-color:#ddc4b3}
 .family-viewer::backdrop{background:#38271fdb}.family-viewer #family-viewer-image{background:#f0e3d5}
+
+/* Add a visual guide only to the active field in the private site preview. */
+[data-site-preview-active] {
+  outline: 2px solid #a85844;
+  outline-offset: 5px;
+  border-radius: 5px;
+  box-shadow: 0 0 0 8px rgb(255 239 228 / 88%);
+}
