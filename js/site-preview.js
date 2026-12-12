@@ -148,5 +148,12 @@ window.JournalSitePreview = (() => {
     if (matches(candidate) && focus === target) focus = null;
   }
 
-  return { open, close, show, matches, draft, focused, refresh };
+  function reloadAlbum(slot) {
+    if (panel.hidden) return;
+    focus = slot ? { type: 'photo', key: slot, page: 'About Us' } : null;
+    page = undefined;
+    choose('About Us');
+  }
+
+  return { open, close, show, matches, draft, focused, refresh, reloadAlbum };
 })();

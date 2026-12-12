@@ -164,3 +164,17 @@ window.JOURNAL_FAMILY_GROUPS = [
 // (photos 4, 6 and 8 here; photo 3 now lives in Our grandkids). To bring the section back, add this line
 // to JOURNAL_FAMILY_GROUPS above:
 //   {id:'families',title:'Our families',photos:[3,5,7]},
+
+// Keep the bundled order, with new photos appended within the group they were added to.
+window.JournalFamilyPhotos = {
+  groups(rows, { includeHidden = false } = {}) {
+    return window.JOURNAL_FAMILY_GROUPS.map(group => {
+      const bundled = group.photos.map(index => window.JOURNAL_FAMILY_PHOTOS[index]).filter(Boolean);
+      const added = [...rows.values()]
+        .filter(row => row.album_group === group.id)
+        .sort((a, b) => a.added_at.localeCompare(b.added_at) || a.slot.localeCompare(b.slot))
+        .map(row => ({ id: row.slot, alt: row.alt, width: 1200, height: 800 }));
+      return { ...group, photos: [...bundled, ...added].filter(photo => includeHidden || !rows.get(photo.id)?.hidden) };
+    });
+  }
+};

@@ -2,7 +2,6 @@ window.JournalSitePhotoEditor = (() => {
   const photos = window.JournalSitePhotos;
   const config = window.JOURNAL_CONFIG;
   const familyPhotos = window.JOURNAL_FAMILY_PHOTOS || [];
-  const familyGroups = window.JOURNAL_FAMILY_GROUPS || [];
   const defaults = {
     home: { src: `${config.heroPhoto || 'images/hero/home'}-900.webp`, alt: config.welcomePhotoAlt },
     about: { src: config.aboutPhoto, alt: config.aboutPhotoAlt },
@@ -28,12 +27,19 @@ window.JournalSitePhotoEditor = (() => {
     const activeSession = session;
     form.reset();
     releaseCardPreview(slot);
-    form.elements.alt.value = row?.alt || defaults[slot].alt || '';
+    form.elements.alt.value = savedAlt(slot);
     syncCard(form);
-    form.querySelector('[data-reset-photo]').hidden = !row;
-    image.alt = defaults[slot].alt || '';
-    image.src = defaults[slot].src;
-    if (!row) return;
+    form.querySelector('[data-reset-photo]').hidden = !row?.path || !defaults[slot] || row.hidden;
+    const visibility = form.querySelector('[data-toggle-album-photo]');
+    if (visibility) {
+      visibility.hidden = form.hasAttribute('data-new-album-photo');
+      visibility.textContent = row?.hidden ? 'Put back in album' : 'Remove from album';
+      form.classList.toggle('is-removed', Boolean(row?.hidden));
+    }
+    image.alt = savedAlt(slot);
+    if (defaults[slot]?.src) image.src = defaults[slot].src;
+    else image.removeAttribute('src');
+    if (!row?.path) return;
     try {
       const source = await photos.signedUrl(db, row.path);
       if (session !== activeSession || rows.get(slot) !== row) return;
@@ -45,7 +51,7 @@ window.JournalSitePhotoEditor = (() => {
   }
 
   function savedAlt(slot) {
-    return rows?.get(slot)?.alt || defaults[slot].alt || '';
+    return rows?.get(slot)?.alt || defaults[slot]?.alt || '';
   }
 
   function releaseCardPreview(slot) {
@@ -61,35 +67,58 @@ window.JournalSitePhotoEditor = (() => {
     const changed = Boolean(file) || altChanged;
     form.classList.toggle('is-edited', changed);
     form.querySelector('[data-save-photo]').setAttribute('aria-disabled', String(!changed));
-    form.querySelector('[data-cancel-photo]').hidden = !changed;
+    form.querySelector('[data-cancel-photo]').hidden = !changed && !form.hasAttribute('data-new-album-photo');
     form.querySelector('[data-photo-badge]').hidden = !file;
   }
 
+  function updateCounts() {
+    for (const group of window.JournalFamilyPhotos.groups(rows)) {
+      const count = album.querySelector(`[data-album-group="${group.id}"] .album-group-count`);
+      if (count) count.textContent = `${group.photos.length} ${group.photos.length === 1 ? 'photo' : 'photos'}`;
+    }
+  }
+
+  function addCard(db, grid, item, heading, isNew = false) {
+    const form = template.content.firstElementChild.cloneNode(true);
+    form.dataset.photoSlot = item.id;
+    form.querySelector('h3').textContent = heading;
+    if (isNew) {
+      form.dataset.newAlbumPhoto = '';
+      form.querySelector('[data-cancel-photo]').textContent = 'Cancel new photo';
+      form.querySelector('[data-photo-action-label]').textContent = 'Choose photo';
+    }
+    grid.append(form);
+    updatePreview(db, form);
+    return form;
+  }
+
   function renderFamily(db) {
-    for (const group of familyGroups) {
+    for (const group of window.JournalFamilyPhotos.groups(rows, { includeHidden: true })) {
       const details = document.createElement('details');
+      details.dataset.albumGroup = group.id;
       const summary = document.createElement('summary');
       const grid = document.createElement('div');
-      const items = group.photos.map(index => familyPhotos[index]).filter(Boolean);
-      if (!items.length) continue;
-
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'v-btn album-add-photo';
+      add.textContent = 'Add photo';
+      add.setAttribute('aria-label', `Add photo to ${group.title}`);
       summary.innerHTML = '<span class="album-group-title"></span><span class="album-group-count"></span>';
       summary.querySelector('.album-group-title').textContent = group.title;
-      summary.querySelector('.album-group-count').textContent = `${items.length} ${items.length === 1 ? 'photo' : 'photos'}`;
       grid.className = 'site-photo-grid album-grid';
-      details.append(summary, grid);
+      details.append(summary, add, grid);
       details.addEventListener('toggle', () => {
-        if (!details.open || grid.childElementCount || !rows) return;
-        items.forEach((photo, index) => {
-          const form = template.content.firstElementChild.cloneNode(true);
-          form.dataset.photoSlot = photo.id;
-          form.querySelector('h3').textContent = `Photo ${index + 1}`;
-          grid.append(form);
-          updatePreview(db, form);
-        });
+        if (!details.open || grid.dataset.ready || !rows) return;
+        grid.dataset.ready = 'true';
+        group.photos.forEach((photo, index) => addCard(db, grid, photo, `Photo ${index + 1}`));
       });
+      add.onclick = () => {
+        const form = grid.querySelector('[data-new-album-photo]') || addCard(db, grid, { id: `album-${crypto.randomUUID()}` }, 'New photo', true);
+        form.elements.photo.focus();
+      };
       album.append(details);
     }
+    updateCounts();
   }
 
   function reset() {
@@ -116,6 +145,7 @@ window.JournalSitePhotoEditor = (() => {
     for (const form of tools.querySelectorAll('[data-photo-slot]')) {
       const slot = form.dataset.photoSlot;
       const row = rows.get(slot);
+      if (row?.hidden) continue;
       const file = form.elements.photo.files[0];
       const alt = form.elements.alt.value.trim();
       let draft = draftFiles.get(slot);
@@ -130,7 +160,7 @@ window.JournalSitePhotoEditor = (() => {
           draftFiles.set(slot, draft);
         }
         values.set(slot, { src: draft.src, alt: alt || 'Selected photo' });
-      } else if (alt && alt !== (row?.alt || defaults[slot].alt)) {
+      } else if (alt && alt !== (row?.alt || defaults[slot]?.alt)) {
         values.set(slot, { path: row?.path, alt });
       }
     }
@@ -166,7 +196,7 @@ window.JournalSitePhotoEditor = (() => {
       if (!event.target.matches('input[name=photo]')) return;
       const form = event.target.form;
       const slot = form.dataset.photoSlot;
-      const previousAlt = rows.get(slot)?.alt || defaults[slot].alt;
+      const previousAlt = rows.get(slot)?.alt || defaults[slot]?.alt;
       if (event.target.files.length && form.elements.alt.value === previousAlt) {
         form.elements.alt.value = '';
       }
@@ -207,15 +237,24 @@ window.JournalSitePhotoEditor = (() => {
         result.textContent = selected ? 'Preparing and uploading your photo…' : 'Saving…';
         form.querySelector('[data-save-photo]').setAttribute('aria-disabled', 'true');
         try {
-          if (!selected && !previous) throw new Error('Choose a replacement photo first.');
+          if (!selected && !previous?.path) throw new Error('Choose a replacement photo first.');
           if (!alt) throw new Error('Enter a short description of the photo.');
           const image = selected ? await compress(selected, { maxEdge: 1600, quality: .8 }) : null;
           if (image?.size > 1500000) throw new Error('This photo is still too large after resizing. Try a smaller file.');
           if (session !== activeSession) return;
           const db = connection();
-          const saved = await photos.save(db, slot, previous, alt, image);
+          const isNew = form.hasAttribute('data-new-album-photo');
+          const albumGroup = isNew ? form.closest('[data-album-group]').dataset.albumGroup : null;
+          const saved = await photos.save(db, slot, previous, alt, image, albumGroup);
           if (session !== activeSession) return;
           rows.set(slot, saved);
+          if (isNew) {
+            form.removeAttribute('data-new-album-photo');
+            form.querySelector('h3').textContent = `Photo ${form.parentElement.querySelectorAll('form').length}`;
+            form.querySelector('[data-photo-action-label]').textContent = 'Replace';
+            updateCounts();
+            window.JournalSitePreview?.reloadAlbum?.(slot);
+          }
           publishedDuringPreview.set(slot, saved);
           await updatePreview(db, form);
           window.JournalSitePreview?.refresh();
@@ -233,10 +272,45 @@ window.JournalSitePhotoEditor = (() => {
       const cancel = event.target.closest('[data-cancel-photo]');
       if (cancel) {
         const form = cancel.form;
+        if (form.hasAttribute('data-new-album-photo')) {
+          const group = form.closest('[data-album-group]');
+          releaseCardPreview(form.dataset.photoSlot);
+          form.remove();
+          group.querySelector('.album-add-photo').focus();
+          window.JournalSitePreview?.refresh();
+          return;
+        }
         const result = form.querySelector('[data-photo-result]');
         if (result) result.textContent = '';
         updatePreview(connection(), form);
         window.JournalSitePreview?.refresh();
+        return;
+      }
+      const visibility = event.target.closest('[data-toggle-album-photo]');
+      if (visibility) {
+        const form = visibility.form;
+        const slot = form.dataset.photoSlot;
+        const previous = rows.get(slot);
+        const hidden = !previous?.hidden;
+        guard(async () => {
+          const result = form.querySelector('[data-photo-result]');
+          const activeSession = session;
+          try {
+            const db = connection();
+            const saved = await photos.setHidden(db, slot, previous, hidden, savedAlt(slot));
+            if (session !== activeSession) return;
+            if (saved) rows.set(slot, saved);
+            else rows.delete(slot);
+            if (!hidden && saved?.path) publishedDuringPreview.set(slot, saved);
+            else publishedDuringPreview.delete(slot);
+            updateCounts();
+            window.JournalSitePreview?.reloadAlbum?.(hidden ? null : slot);
+            await updatePreview(db, form);
+            if (session === activeSession) result.textContent = hidden ? 'Removed from the public album.' : 'Back in the public album.';
+          } catch (error) {
+            if (session === activeSession) result.textContent = error.message || 'Could not update the album. Try again.';
+          }
+        });
         return;
       }
       const button = event.target.closest('[data-reset-photo]');

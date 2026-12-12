@@ -604,3 +604,19 @@ body.guided-room{
 /* Save and Cancel appear once a photo or its description has changed. */
 .photo-card:not(.is-edited) [data-save-photo]{display:none}
 .photo-card:not(.is-edited) .photo-actions:not(:has([data-reset-photo]:not([hidden]))){display:none}
+
+.album-add-photo {
+  margin-block: 12px;
+}
+
+.photo-card.is-removed .photo-frame {
+  opacity: .55;
+}
+
+.photo-card.is-removed :is(.photo-replace, label, .photo-actions) {
+  display: none;
+}
+
+.photo-card [data-toggle-album-photo] {
+  margin-top: 6px;
+}

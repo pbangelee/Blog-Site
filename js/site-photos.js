@@ -1,7 +1,7 @@
 window.JournalSitePhotos = (() => {
   const table = 'journal_site_photos';
   const bucket = db => db.storage.from('journal-site-photos');
-  const columns = 'slot, path, alt';
+  const columns = 'slot, path, alt, album_group, hidden, added_at';
 
   async function signedUrl(db, path) {
     const { data, error } = await bucket(db).createSignedUrl(path, 3600);
@@ -20,7 +20,7 @@ window.JournalSitePhotos = (() => {
     await bucket(db).remove([path]).catch(() => {});
   }
 
-  async function save(db, slot, previous, alt, photo) {
+  async function save(db, slot, previous, alt, photo, albumGroup = null) {
     let uploaded;
     if (photo) {
       uploaded = `${slot}/${crypto.randomUUID()}.jpg`;
@@ -33,10 +33,10 @@ window.JournalSitePhotos = (() => {
       }
     }
 
-    const row = { slot, path: uploaded || previous.path, alt };
+    const row = { slot, path: uploaded || previous?.path, alt, album_group: previous?.album_group || albumGroup };
     try {
       const query = previous
-        ? db.from(table).update(row).eq('slot', slot).eq('path', previous.path).eq('alt', previous.alt)
+        ? matchCurrent(db.from(table).update(row), previous)
         : db.from(table).insert(row);
       const { data, error } = await query.select(columns).maybeSingle();
       if (error) throw error;
@@ -49,26 +49,44 @@ window.JournalSitePhotos = (() => {
     }
   }
 
+  function matchCurrent(query, row) {
+    const current = query.eq('slot', row.slot).eq('hidden', row.hidden).eq('alt', row.alt);
+    return row.path ? current.eq('path', row.path) : current.is('path', null);
+  }
+
+  async function setHidden(db, slot, previous, hidden, originalAlt) {
+    if (!hidden && previous && !previous.path) {
+      await restore(db, previous);
+      return null;
+    }
+    const query = previous
+      ? matchCurrent(db.from(table).update({ hidden }), previous)
+      : db.from(table).insert({ slot, hidden, alt: originalAlt, path: null });
+    const { data, error } = await query.select(columns).maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error('This photo changed in another tab. Refresh the Writing Room and try again.');
+    return data;
+  }
+
   async function restore(db, previous) {
-    const { data, error } = await db.from(table).delete()
-      .eq('slot', previous.slot).eq('path', previous.path).eq('alt', previous.alt)
+    const { data, error } = await matchCurrent(db.from(table).delete(), previous)
       .select('slot').maybeSingle();
     if (error) throw error;
     if (!data) throw new Error('This photo changed in another tab. Refresh the Writing Room and try again.');
-    await discardIfUnused(db, previous.path);
+    if (previous.path) await discardIfUnused(db, previous.path);
   }
 
-  function forReaders(connect, slots, previewMode = false) {
+  function forReaders(connect, previewMode = false) {
     const requested = new WeakSet();
     const pending = new WeakMap();
     const signed = new Map();
     const originals = previewMode ? new WeakMap() : null;
     let preview = new Map();
     const replacements = Promise.resolve().then(async () => {
-      const { data, error } = await connect().from(table).select(columns).in('slot', slots);
+      const { data, error } = await connect().rpc('journal_site_photo_feed');
       if (error) throw error;
       return new Map(data.map(row => [row.slot, row]));
-    }).catch(() => new Map());
+    }).catch(() => null);
 
     async function show(target, slot) {
       const request = Symbol(slot);
@@ -80,7 +98,7 @@ window.JournalSitePhotos = (() => {
         });
       }
       try {
-        const row = preview.get(slot) || (await replacements).get(slot);
+        const row = preview.get(slot) || (await replacements)?.get(slot);
         if (pending.get(target) !== request) return;
         const original = originals?.get(target);
         if (!row?.src && !row?.path) {
@@ -147,8 +165,8 @@ window.JournalSitePhotos = (() => {
       }
     }
 
-    return { apply, show, setPreview };
+    return { apply, show, setPreview, rows: replacements };
   }
 
-  return { signedUrl, list, save, restore, forReaders };
+  return { signedUrl, list, save, restore, setHidden, forReaders };
 })();
