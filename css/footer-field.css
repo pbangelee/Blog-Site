@@ -29,3 +29,8 @@ html body[data-page] .site-footer .footer-bottom { display: none; }
   html body[data-page] .site-footer .footer-top nav a { font-size: .85rem; }
   .site-footer .footer-field { height: 84px; margin-top: 6px; }
 }
+
+/* Short pages: the field stays at the bottom of the screen, and out of sight while a page loads. */
+body[data-page]:not([data-page="home"]) { display: flex; flex-direction: column; min-height: 100svh; }
+body[data-page]:not([data-page="home"]) > main { flex: 1 0 auto; width: 100%; }
+body[data-page]:not([data-page="home"]) > main[aria-busy="true"] { min-height: 100svh; }
