@@ -441,6 +441,9 @@ const pages = {
     const e = J.entries.find(x => x.id === params.get("id"));
     if (!e) { $("#main").innerHTML = notFound("entry"); return; }
     const outline = $('.story-loading');
+    // Keep using the photo link that is already downloading instead of starting over.
+    const early = window.storyEarlyPhoto, cover = J.photos[e.cover];
+    if (early && cover?.path === early.path) cover.src = early.src;
     document.title = `${e.titleText ?? e.title} | ${J.site.title}`;
     document.querySelector('meta[name="description"]')?.setAttribute('content',String(e.excerpt||'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').slice(0,200)||'A story from Along the Way.');
     $('#main').innerHTML=window.JournalReader.article(e,{journal:J,journey:Journey,ordered:orderedEntries});
