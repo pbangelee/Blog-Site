@@ -30,15 +30,19 @@ window.JournalBackend = (() => {
   }
   async function publishedJournal(){
     const db=connect();
+    // Ask for everything at once so readers wait for one round trip instead of two.
+    const settingsRequest=window.JournalJourney?Promise.all([db.from('journal_journeys').select('*').order('sort_order').order('id'),db.from('journal_themes').select('*').order('sort_order').order('id')]):null;
+    settingsRequest?.catch(()=>{});
     const [entriesResult,chaptersResult]=await Promise.all([
       db.from('journal_public_entries').select('*').order('entry_date',{ascending:false}),
       db.from('journal_chapters').select('*').order('sort_order').order('id')
     ]);
     if(entriesResult.error||chaptersResult.error)throw entriesResult.error||chaptersResult.error;
-    if(window.JournalJourney){
-      const settings=await Promise.all([db.from('journal_journeys').select('*').order('sort_order').order('id'),db.from('journal_themes').select('*').order('sort_order').order('id')]);
+    let sectionRows=null,themeRows=null;
+    if(settingsRequest){
+      const settings=await settingsRequest;
       settings.forEach(r=>{if(r.error&&!['42P01','PGRST205'].includes(r.error.code))throw r.error;});
-      if(!settings.some(r=>r.error))window.JournalJourney.load(settings[0].data,settings[1].data);
+      if(!settings.some(r=>r.error)){sectionRows=settings[0].data;themeRows=settings[1].data;window.JournalJourney.load(sectionRows,themeRows);}
     }
     const journal=window.JOURNAL,rows=entriesResult.data,chapters=chaptersResult.data;
     const signed=await signedPhotos([...chapters.map(c=>c.image_path),...rows.flatMap(e=>(e.photos||[]).map(p=>p.path))]);
@@ -46,7 +50,26 @@ window.JournalBackend = (() => {
     journal.entries=[];journal.photos={};
     rows.forEach(row=>{const converted=entryFromRow(row,signed,journal);journal.entries.push(converted.entry);Object.assign(journal.photos,converted.photos);});
     journal.map={markers:[]};journal.site.sampleNotice=journal.entries.some(e=>journal.photos[e.cover]?.sample)?'Sample illustrations are included for demonstration.':'';
+    remember({chapters:journal.chapters,entries:journal.entries,photos:journal.photos,notice:journal.site.sampleNotice,journeys:sectionRows,themes:themeRows});
     return rows.length;
   }
-  return {configured,connect,publishedJournal,escape,signedPhotos,entryFromRow};
+  // Published stories stay in this tab for a while, so moving between pages needs no waiting.
+  // Photo links last an hour; stop using them well before that.
+  const cacheKey='atw-published-journal',cacheLife=40*60000;
+  function remember(data){
+    try{sessionStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),...data}));}
+    catch(_){try{sessionStorage.removeItem(cacheKey);}catch(_){}}
+  }
+  function recentJournal(){
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(cacheKey)||'null');
+      if(!saved||Date.now()-saved.at>cacheLife)return false;
+      const journal=window.JOURNAL;
+      window.JournalJourney?.load(saved.journeys,saved.themes);
+      journal.chapters=saved.chapters;journal.entries=saved.entries;journal.photos=saved.photos;
+      journal.map={markers:[]};journal.site.sampleNotice=saved.notice;
+      return true;
+    }catch(_){return false;}
+  }
+  return {configured,connect,publishedJournal,recentJournal,escape,signedPhotos,entryFromRow};
 })();

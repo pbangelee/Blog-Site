@@ -338,6 +338,28 @@ function renderHomeFeatures() {
   shelf.innerHTML = real.length?`<section class="container journal-photo-shelf" aria-labelledby="home-photos-title"><div class="section-heading"><div><p class="eyebrow" data-site-copy="home_photos_eyebrow">Little glimpses</p><h2 id="home-photos-title" data-site-copy="home_photos_heading">Life between the lines.</h2></div><a class="journal-text-link" href="gallery/" data-site-copy="home_photos_link">All photographs</a></div><div class="life-strip" data-strip><div class="life-track" data-track tabindex="0" role="region" aria-label="Photographs from the journal. Scroll sideways to see more.">${real.map((p,i)=>{const t=p.entry?.titleText||p.entry?.title||'From the journal';return `<a class="life-card" style="--r:${[-1.6,1.2,-.8,1.8,-1.2,.9][i%6]}deg" href="${p.entry?.id?`entry/?id=${encodeURIComponent(p.entry.id)}`:`gallery/?photo=${encodeURIComponent(p.id)}`}" aria-label="Read journal entry: ${attr(t)}"><span class="life-photo">${img(p)}</span><span class="life-caption"><span class="life-title"><span data-site-copy="home_photos_story_link">Read the story</span> <span aria-hidden="true">↗</span></span></span></a>`;}).join('')}</div><div class="life-controls" data-controls><span class="life-hint" data-site-copy="home_photos_hint">Drag or swipe</span><div class="life-progress" aria-hidden="true"><span data-progress></span></div><div class="life-arrows"><button type="button" class="life-arrow" data-dir="-1" aria-label="Previous photographs"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button><button type="button" class="life-arrow" data-dir="1" aria-label="Next photographs"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></div></div></div></section>`:'';
 }
 
+// Swap the outline for the story, keeping the preview photo in place until the real one is ready.
+function settleStory(outline) {
+  if (!outline) return;
+  const story = $('#main .editorial-entry'), cover = $('.story-cover', story);
+  story.classList.add('story-arrived');
+  story.classList.toggle('was-known', outline.classList.contains('is-known'));
+  if (!cover) return;
+  const photo = $('img', cover), button = $('.story-photo-open', cover);
+  button.style.backgroundImage = $('.story-loading-photo', outline)?.style.backgroundImage || '';
+  if (photo.complete && photo.naturalWidth) return;
+  cover.classList.add('is-waiting');
+  photo.decode().catch(() => {}).finally(() => cover.classList.remove('is-waiting'));
+}
+// Everything a reader sees on a story page except photo links, which change on every visit.
+function storyContents(id) {
+  const ordered = [...J.entries].sort(byDate), i = ordered.findIndex(e => e.id === id);
+  if (i < 0) return '';
+  const around = [ordered[i - 1], ordered[i + 1]].map(e => e && [e.id, e.title, J.photos[e.cover]?.path]);
+  const photos = photoIdsOf(ordered[i]).map(p => ({ ...J.photos[p], src: '' }));
+  return JSON.stringify([ordered[i], photos, around, Journey.forEntry(ordered[i])?.title, (ordered[i].themes || []).map(t => [Journey.themeName(t), Journey.themeColor(t)])]);
+}
+
 /* ---------- page renderers ---------- */
 const pages = {
   home() {
@@ -418,9 +440,11 @@ const pages = {
   entry() {
     const e = J.entries.find(x => x.id === params.get("id"));
     if (!e) { $("#main").innerHTML = notFound("entry"); return; }
+    const outline = $('.story-loading');
     document.title = `${e.titleText ?? e.title} | ${J.site.title}`;
     document.querySelector('meta[name="description"]')?.setAttribute('content',String(e.excerpt||'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').slice(0,200)||'A story from Along the Way.');
     $('#main').innerHTML=window.JournalReader.article(e,{journal:J,journey:Journey,ordered:orderedEntries});
+    settleStory(outline);
   },
 
   about() {
@@ -519,12 +543,23 @@ if (siteCopy && window.JournalBackend?.configured) {
       updateSitePreview();
     });
 }
+let shownStory='';
+// Swapping the outline mid-flight would cut off the photo travelling from the tapped card.
+const travelDone=()=>Promise.resolve(window.storyTravel).catch(()=>{});
 if(window.JournalBackend?.configured&&!['about','story'].includes(document.body.dataset.page)){
   const page=document.body.dataset.page;
   fetching=true;
   if(['home','story','chapters','about'].includes(page)){
     const entries=J.entries,photos=J.photos;J.entries=[];J.photos={};newestFirst=[];orderedEntries=[];pages[page]();J.entries=entries;J.photos=photos;
     // Keep the complete introduction; populate lower sections after the request.
+  }else if(page==='entry'&&$('.story-loading')){
+    // Open at once if this tab already has the story; the request below checks for edits.
+    if(window.JournalBackend.recentJournal()&&storyContents(params.get('id'))){
+      orderedEntries=[...J.entries].sort(byDate);
+      shownStory=storyContents(params.get('id'));
+      await travelDone();
+      pages.entry();
+    }
   }else{
     const titles={story:'About Us',chapters:'The Journey',entries:'The Journey',gallery:'Our Photographs',about:'About Us',chapter:'The Journey',entry:'Along the Way'};
     $('#main').innerHTML=`<header class="container narrow page-head"><h1>${titles[page]||'Along the Way'}</h1></header>`;
@@ -534,8 +569,10 @@ if(window.JournalBackend?.configured&&!['about','story'].includes(document.body.
   $('#main').setAttribute('aria-busy','true');
   try{await window.JournalBackend.publishedJournal();}
   catch (_) {
+    if(shownStory){$('#main').setAttribute('aria-busy','false');initReadingProgress();return;}
     const retry = '<button class="text-button" type="button" onclick="location.reload()">Try again</button>';
     const status = $('.home-journal-status');
+    $('.story-loading')?.remove();
     if (status) {
       status.innerHTML = `The entries could not be loaded. ${retry}`;
     } else {
@@ -549,7 +586,9 @@ if(window.JournalBackend?.configured&&!['about','story'].includes(document.body.
 visiblePeriods=Journey.visiblePeriods();
 chapters=[...J.chapters].sort((a,b)=>a.order-b.order);
 orderedEntries=[...J.entries].sort(byDate);newestFirst=[...J.entries].sort((a,b)=>byDate(b,a));
-pages[document.body.dataset.page]();
+if(window.JournalBackend?.configured&&!sitePreview&&!['about','story'].includes(document.body.dataset.page))window.JournalReader.rememberOpenings(J,Journey);
+await travelDone();
+if(!shownStory||shownStory!==storyContents(params.get('id')))pages[document.body.dataset.page]();
 updateSitePreview();
 publicPhotos?.apply();
 // Restore after asynchronous loading has rebuilt the list on a Back navigation.

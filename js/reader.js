@@ -35,6 +35,29 @@ const shareButton=e=>`<div class="entry-share" data-share data-share-id="${attr(
   <button type="button" class="share-toggle" aria-haspopup="true" aria-expanded="false">${SHARE_ICON}<span>Share this story</span></button>
   <div class="share-menu" role="menu" aria-label="Share this story" hidden>${SHARE_ITEMS.map(([k,t,d])=>`<button type="button" role="menuitem" data-share-action="${k}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg><span>${t}</span></button>`).join('')}</div>
 </div>`;
+const readingMinutes=e=>Math.max(1,Math.ceil(e.body.filter(b=>b.type==="p").map(b=>b.text).join(" ").split(/\s+/).length/200));
+// What js/story-opening.js shows first when a story is tapped in this tab.
+function rememberOpenings(J,Journey){
+  const stories={};
+  J.entries.forEach(e=>{const c=J.photos[e.cover];stories[e.id]={title:e.titleText||e.title,date:e.date,section:Journey.forEntry(e)?.title||'',minutes:readingMinutes(e),photo:c&&!c.sample?c.src:false};});
+  try{sessionStorage.setItem('atw-story-openings',JSON.stringify({at:Date.now(),stories}));}catch(_){}
+}
+// The tapped card's photo and title travel to the top of the story they open.
+let travelling=[];
+const settleTravel=()=>{travelling.forEach(el=>{el.style.viewTransitionName='';el.style.width='';});travelling=[];};
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href*="entry/?id="]');
+  if(!link||event.defaultPrevented||event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  settleTravel();
+  const name=(el,value)=>{if(el){el.style.viewTransitionName=value;travelling.push(el);}};
+  document.querySelectorAll('.editorial-entry .story-photo-open,.editorial-entry .entry-head h1').forEach(el=>name(el,'none'));
+  const card=link.closest('.journal-story,.entry-card')||link;
+  name(card.querySelector('img'),'story-photo');
+  const title=card.querySelector('h3,strong');
+  name(title,'story-title');
+  if(title)title.style.width='fit-content'; // Measure the words, not the whole row, so the title doesn't stretch.
+});
+window.addEventListener('pageshow',settleTravel);
 function article(e,{journal:J,journey:Journey,ordered:orderedEntries=[],share=true}){
     const i = orderedEntries.findIndex(item=>item.id===e.id);
     const prev = orderedEntries[i - 1], next = orderedEntries[i + 1];
@@ -48,7 +71,7 @@ function article(e,{journal:J,journey:Journey,ordered:orderedEntries=[],share=tr
                                   : `<span class="pn pn-${label} pn-end"><span>${label === "prev" ? "Previous" : "Next"}</span>${label === "prev" ? "This is the first entry" : "This is the latest entry"}</span>`;
     return `<article class="container entry editorial-entry">
       ${figure(J.photos[e.cover], "cover story-cover", coverFull(J,e))}
-      <header class="entry-head"><p class="reading-label">From the journal <span aria-hidden="true">/</span> ${Math.max(1,Math.ceil(e.body.filter(b=>b.type==="p").map(b=>b.text).join(" ").split(/\s+/).length/200))} MIN READ</p><p class="meta"><a href="entries/?year=${encodeURIComponent(Journey.forEntry(e)?.id||'')}">${attr(Journey.forEntry(e)?.title||'The Journey')}</a> <span aria-hidden="true">&middot;</span> <time datetime="${e.date}">${fmtDate(e.date)}</time></p><h1>${e.title}</h1>${share?shareButton(e):""}</header>
+      <header class="entry-head"><p class="reading-label">From the journal <span aria-hidden="true">/</span> ${readingMinutes(e)} MIN READ</p><p class="meta"><a href="entries/?year=${encodeURIComponent(Journey.forEntry(e)?.id||'')}">${attr(Journey.forEntry(e)?.title||'The Journey')}</a> <span aria-hidden="true">&middot;</span> <time datetime="${e.date}">${fmtDate(e.date)}</time></p><h1>${e.title}</h1>${share?shareButton(e):""}</header>
       ${e.byline?`<p class="entry-byline">By ${attr(e.byline)}</p>`:""}${(e.themes||[]).length?`<div class="entry-themes">${e.themes.map(t=>`<a style="${Journey.themeStyle(t)}" href="entries/?theme=${encodeURIComponent(t)}">${attr(Journey.themeName(t))}</a>`).join("")}</div>`:""}
       <div class="prose">${body}</div>
       <nav class="pn-wrap" aria-label="Entry navigation">${nav(prev, "prev")}${nav(next, "next")}</nav>
@@ -130,5 +153,5 @@ document.addEventListener('keydown',event=>{
   const box=document.querySelector('[data-share] .share-menu:not([hidden])')?.closest('[data-share]');
   if(box){closeShareMenus();box.querySelector('.share-toggle').focus();}
 });
-return {chrome,article,documentMarkup,img};
+return {rememberOpenings,chrome,article,documentMarkup,img};
 })();

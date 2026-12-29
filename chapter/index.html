@@ -4,12 +4,13 @@
 <base href="../">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>/* In the page itself so browsers see it in time to carry a tapped photo into its story. */@view-transition{navigation:auto}</style>
   <title>Along the Way</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Nunito+Sans:wght@400;600&family=Nothing+You+Could+Do&family=La+Belle+Aurore&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
   <meta name="description" content="A shared journey of faith, service, and becoming.">
   <link rel="stylesheet" href="css/styles.css?v=nav-line">
-  <link rel="stylesheet" href="css/interactions.css">
+  <link rel="stylesheet" href="css/interactions.css?v=story-open">
   <script src="js/interactions.js" defer></script>
   <link rel="stylesheet" href="css/photo-hero.css">
   <link rel="stylesheet" href="css/scroll-details.css">
@@ -20,6 +21,10 @@
 <link rel="stylesheet" href="css/browse-polish.css">
 <link rel="icon" href="images/brand/favicon.svg" type="image/svg+xml"><link rel="icon" href="images/brand/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="images/brand/apple-touch-icon.png"><meta name="theme-color" content="#435e60">
 <link rel="stylesheet" href="css/footer-field.css?v=9">
+  <!-- Get the story page ready when a reader is about to tap a story. -->
+  <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":"a[href*='entry/?id=']"},"eagerness":"moderate"}]}</script>
+  <link rel="prefetch" as="style" href="css/story-layout.css?v=story-open">
+  <link rel="prefetch" as="script" href="js/story-opening.js">
 </head>
 <body data-page="chapter">
   <a class="skip" href="chapter/#main">Skip to content</a>
@@ -30,9 +35,9 @@
   <script src="js/data.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="js/config.js"></script><script src="js/site-copy.js"></script>
-  <script src="js/backend.js"></script>
+  <script src="js/backend.js?v=story-open"></script>
   <script src="js/journey.js"></script>
-  <script src="js/reader.js?v=cute-ui"></script>
-  <script src="js/main.js?v=cute-ui"></script>
+  <script src="js/reader.js?v=story-open"></script>
+  <script src="js/main.js?v=story-open"></script>
 </body>
 </html>

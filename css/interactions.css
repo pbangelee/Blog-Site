@@ -8,6 +8,11 @@
  .family-viewer[open],#viewer[open]{animation:journal-page-in 220ms ease both}
 }
 .journal-story-image,.entry-card-photo{overflow:hidden}
+@media(prefers-reduced-motion:no-preference){
+ ::view-transition-group(story-photo),::view-transition-group(story-title){animation-duration:420ms;animation-timing-function:cubic-bezier(.4,0,.15,1)}
+ ::view-transition-old(story-photo),::view-transition-new(story-photo){height:100%;object-fit:cover;overflow:clip}
+ ::view-transition-old(story-title),::view-transition-new(story-title){height:100%;object-fit:contain}
+}
 .journal-story-image img,.entry-card-photo img{transition:transform .45s ease,opacity .25s ease}
 .journal-story h3 a,.entry-card h3 a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .25s ease;text-decoration:none}
 .journal-story h3 a:is(:hover,:focus-visible),.entry-card h3 a:is(:hover,:focus-visible){background-size:100% 1px;text-decoration:none}

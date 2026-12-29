@@ -4,12 +4,15 @@
 <base href="../">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://mjpfhnxpfpaubdtpuzok.supabase.co" crossorigin>
+  <style>/* In the page itself so browsers see it in time to carry a tapped photo into its story. */@view-transition{navigation:auto}</style>
+  <script>addEventListener('pagereveal',event=>{window.storyTravel=event.viewTransition?.finished;});</script>
   <title>Along the Way</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Nunito+Sans:wght@400;600&family=Nothing+You+Could+Do&family=La+Belle+Aurore&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
   <meta name="description" content="A shared journey of faith, service, and becoming.">
   <link rel="stylesheet" href="css/styles.css?v=nav-line">
-  <link rel="stylesheet" href="css/interactions.css">
+  <link rel="stylesheet" href="css/interactions.css?v=story-open">
   <script src="js/interactions.js" defer></script>
   <link rel="stylesheet" href="css/photo-hero.css">
   <link rel="stylesheet" href="css/scroll-details.css">
@@ -17,22 +20,38 @@
 <link rel="stylesheet" href="css/brand.css">
 <link rel="stylesheet" href="css/refine.css">
 <link rel="stylesheet" href="css/nav-mobile.css">
-<link rel="stylesheet" href="css/story-layout.css">
+<link rel="stylesheet" href="css/story-layout.css?v=story-open">
 <link rel="icon" href="images/brand/favicon.svg" type="image/svg+xml"><link rel="icon" href="images/brand/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="images/brand/apple-touch-icon.png"><meta name="theme-color" content="#435e60">
 <link rel="stylesheet" href="css/footer-field.css?v=9">
 </head>
 <body data-page="entry">
   <a class="skip" href="entry/#main">Skip to content</a>
-  <header id="site-header" class="site-header"></header>
-  <main id="main"></main>
+  <!-- The same bar js/reader.js draws, so it is there from the first moment. -->
+  <header id="site-header" class="site-header">
+    <div class="topline"><div class="container">Little moments &amp; lessons along the way <span>SAN DIEGO, CA · A MISSION JOURNAL</span></div></div>
+    <div class="container header-inner">
+      <a class="brand" href="./"><img class="brand-logo" src="images/brand/logo-horizontal.svg" alt="Along the Way"></a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav id="site-nav" class="site-nav" aria-label="Main"><a href="./">Home</a><a href="about/">About Us</a><a href="chapters/" aria-current="page">The Journey</a><a href="gallery/">Photos</a></nav>
+    </div>
+  </header>
+  <main id="main" aria-busy="true">
+    <div class="container entry editorial-entry story-loading" role="status">
+      <span class="sr-only">Opening the story…</span>
+      <div class="story-loading-photo"></div>
+      <header class="entry-head"><p class="reading-label"><i style="width:150px"></i></p><p class="meta"><i style="width:220px"></i></p><h1><i class="story-loading-title"></i></h1><i class="story-loading-share"></i></header>
+      <div class="prose"><i></i><i></i><i style="width:93%"></i><i></i><i style="width:58%"></i><i class="story-loading-gap"></i><i style="width:96%"></i><i></i><i style="width:72%"></i></div>
+    </div>
+  </main>
+  <script src="js/story-opening.js"></script>
   <noscript><p style="padding:2rem;text-align:center">Please enable JavaScript to read the journal.</p></noscript>
   <footer id="site-footer" class="site-footer"></footer>
   <script src="js/data.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="js/config.js"></script><script src="js/site-copy.js"></script>
-  <script src="js/backend.js"></script>
+  <script src="js/backend.js?v=story-open"></script>
   <script src="js/journey.js"></script>
-  <script src="js/reader.js?v=cute-ui"></script>
-  <script src="js/main.js?v=cute-ui"></script>
+  <script src="js/reader.js?v=story-open"></script>
+  <script src="js/main.js?v=story-open"></script>
 </body>
 </html>
